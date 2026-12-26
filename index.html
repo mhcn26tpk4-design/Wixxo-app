@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WIXXO V12</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08070d;color:#fff;font:15px Arial}header{background:#171321;padding:18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}h1{color:#bd68ff;letter-spacing:4px;margin:0}main{max-width:650px;margin:auto;padding:12px}.card{background:#191623;border:1px solid #342642;border-radius:16px;padding:15px;margin:12px 0}button{background:#963de0;color:white;border:0;border-radius:10px;padding:10px;margin:3px;cursor:pointer}input,textarea{width:100%;padding:12px;margin:6px 0;background:#24202e;color:white;border:1px solid #51415e;border-radius:10px}.nav{position:sticky;bottom:0;background:#171321;display:flex;flex-wrap:wrap;justify-content:center;padding:8px}.hidden{display:none!important}.muted{color:#aaa;font-size:12px}.post img,.post video{width:100%;border-radius:12px}.story{display:inline-block;border:2px solid #bd68ff;border-radius:50%;padding:14px;margin:4px;cursor:pointer}.avatar{background:#963de0;border-radius:50%;padding:13px}.brand{color:#bd68ff}
+</style>
+</head>
+<body>
+<header><h1>WIXXO</h1><span id="who">Guest</span></header>
+<main>
+<section id="auth" class="card">
+<h2 class="brand">Welcome to WIXXO</h2>
+<div id="reg"><input id="name" placeholder="Username"><input id="email" placeholder="Email"><input id="pass" type="password" placeholder="Password"><button onclick="register()">Create account</button><button onclick="toggle()">Login</button></div>
+<div id="log" class="hidden"><input id="le" placeholder="Email"><input id="lp" type="password" placeholder="Password"><button onclick="login()">Login</button><button onclick="toggle()">Register</button></div>
+</section>
+<div id="app" class="hidden">
+<section id="home">
+<div class="card"><h3>✨ Stories</h3><div id="stories"></div><input id="st" placeholder="Create a story"><button onclick="story()">+ Story</button></div>
+<div class="card"><h3>What's new?</h3><textarea id="txt" placeholder="Share your thoughts..."></textarea><input id="pic" type="file" accept="image/*"><button onclick="publish()">Publish post</button></div>
+<div id="feed"></div>
+</section>
+<section id="explore" class="hidden"><div class="card"><h2>Explore WIXXO</h2><input id="q" placeholder="Find users..." oninput="explore()"><div id="people"></div></div></section>
+<section id="profile" class="hidden"><div class="card"><span class="avatar" id="av"></span><h2 id="pn"></h2><p id="bio"></p><p id="stats"></p><textarea id="nb" placeholder="Your bio"></textarea><button onclick="saveBio()">Save profile</button><h3>My posts</h3><div id="mine"></div></div></section>
+<section id="reels" class="hidden"><div class="card"><h2>WIXXO Reels</h2><input id="vid" type="file" accept="video/*"><button onclick="reel()">Upload Reel</button></div><div id="videos"></div></section>
+<section id="messages" class="hidden"><div class="card"><h2>Messages</h2><input id="to" placeholder="Recipient email"><input id="msg" placeholder="Write a message"><button onclick="send()">Send</button><div id="chat"></div></div></section>
+<section id="saved" class="hidden"><div class="card"><h2>Saved posts</h2><div id="saves"></div></div></section>
+<section id="alerts" class="hidden"><div class="card"><h2>Notifications</h2><div id="notes"></div></div></section>
+<section id="settings" class="hidden"><div class="card"><h2>Settings</h2><button onclick="logout()">Logout</button><p class="muted">WIXXO V12 • Social platform demo</p></div></section>
+</div>
+</main>
+<nav id="nav" class="nav hidden">
+<button onclick="show('home')">Home</button><button onclick="show('explore')">Explore</button><button onclick="show('reels')">Reels</button><button onclick="show('messages')">Chat</button><button onclick="show('profile')">Profile</button><button onclick="show('saved')">Saved</button><button onclick="show('alerts')">Alerts</button><button onclick="show('settings')">Settings</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let users=J('v12u',[]),posts=J('v12p',[]),stories=J('v12s',[]),msgs=J('v12m',[]),notes=J('v12n',[]),reels=J('v12r',[]),current=localStorage.getItem('v12c')||'';
+function save(){[['v12u',users],['v12p',posts],['v12s',stories],['v12m',msgs],['v12n',notes],['v12r',reels]].forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v)))}
+function me(){return users.find(u=>u.email===current)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// Safe JS string literal for use inside an HTML attribute such as onclick="f(...)"
+function arg(v){return esc(JSON.stringify(String(v)))}
+function toggle(){$('reg').classList.toggle('hidden');$('log').classList.toggle('hidden')}
+function register(){let n=$('name').value.trim(),e=$('email').value.trim().toLowerCase(),p=$('pass').value;if(!n||!e||!p)return alert('Fill all fields');if(users.some(u=>u.email===e))return alert('Email exists');users.push({name:n,email:e,pass:p,bio:'',following:[],saved:[],blocked:[]});current=e;save();enter()}
+function login(){let e=$('le').value.trim().toLowerCase(),p=$('lp').value;if(!users.some(u=>u.email===e&&u.pass===p))return alert('Wrong details');current=e;save();enter()}
+function enter(){localStorage.setItem('v12c',current);$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('nav').classList.remove('hidden');$('who').textContent=me().name;show('home')}
+function show(id){['home','explore','profile','reels','messages','saved','alerts','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==id));render()}
+function publish(){let t=$('txt').value.trim(),f=$('pic').files[0];if(!t&&!f)return alert('Write something');if(f&&f.size>300000)return alert('Image too large');let done=img=>{posts.unshift({id:Date.now(),email:current,text:t,img,likes:[],comments:[]});save();$('txt').value='';$('pic').value='';render()};if(f){let r=new FileReader();r.onload=()=>done(r.result);r.readAsDataURL(f)}else done('')}
+function html(p){let u=users.find(x=>x.email===p.email);return `<div class="card post"><b>${esc(u?.name||'User')}</b><p>${esc(p.text)}</p>${p.img?`<img src="${esc(p.img)}">`:''}<button onclick="like(${p.id})">❤️ ${p.likes.length}</button><button onclick="bookmark(${p.id})">🔖 Save</button><input id="c${p.id}" placeholder="Comment"><button onclick="comment(${p.id})">Send</button>${p.comments.map(c=>`<p class="muted">${esc(c)}</p>`).join('')}${p.email===current?`<button onclick="del(${p.id})">Delete</button>`:`<button onclick="report(${arg(p.email)})">Report</button>`}</div>`}
+function render(){if(!me())return;$('feed').innerHTML=posts.filter(p=>!me().blocked.includes(p.email)).map(html).join('');$('mine').innerHTML=posts.filter(p=>p.email===current).map(html).join('');$('av').textContent=me().name[0].toUpperCase();$('pn').textContent=me().name;$('bio').textContent=me().bio||'No bio yet';$('stats').textContent=me().following.length+' Following • '+users.filter(u=>u.following.includes(current)).length+' Followers';$('saves').innerHTML=posts.filter(p=>me().saved.includes(p.id)).map(html).join('');$('stories').innerHTML=stories.filter(s=>Date.now()-s.time<86400000).map(s=>`<span class="story" onclick="showStory(${s.time})">${esc(s.name[0])}</span>`).join('');$('notes').innerHTML=notes.filter(n=>n.to===current).map(n=>`<p>${esc(n.text)}</p>`).join('');$('videos').innerHTML=reels.map(r=>`<div class="card"><b>${esc(r.name)}</b><video controls src="${esc(r.url)}"></video></div>`).join('');explore();chat()}
+function showStory(t){let s=stories.find(x=>x.time===t);if(s)alert(s.name+': '+s.text)}
+function like(id){let p=posts.find(x=>x.id===id);p.likes=p.likes.includes(current)?p.likes.filter(x=>x!==current):[...p.likes,current];if(p.email!==current)notes.unshift({to:p.email,text:me().name+' liked your post'});save();render()}
+function comment(id){let v=$('c'+id).value.trim();if(!v)return;let p=posts.find(x=>x.id===id);p.comments.push(me().name+': '+v);if(p.email!==current)notes.unshift({to:p.email,text:me().name+' commented on your post'});save();render()}
+function del(id){posts=posts.filter(p=>p.id!==id);save();render()}
+function bookmark(id){let m=me();m.saved=m.saved.includes(id)?m.saved.filter(x=>x!==id):[...m.saved,id];save();render()}
+function story(){let t=$('st').value.trim();if(!t)return;stories.unshift({email:current,name:me().name,text:t,time:Date.now()});$('st').value='';save();render()}
+function saveBio(){me().bio=$('nb').value.trim();save();render()}
+function explore(){if(!$('people'))return;let q=$('q').value.toLowerCase();$('people').innerHTML=users.filter(u=>u.email!==current&&!me().blocked.includes(u.email)&&u.name.toLowerCase().includes(q)).map(u=>`<div class="card">${esc(u.name)} <button onclick="follow(${arg(u.email)})">${me().following.includes(u.email)?'Unfollow':'Follow'}</button></div>`).join('')}
+function follow(e){let a=me().following;me().following=a.includes(e)?a.filter(x=>x!==e):[...a,e];if(me().following.includes(e))notes.unshift({to:e,text:me().name+' followed you'});save();render()}
+function send(){let to=$('to').value.trim().toLowerCase(),v=$('msg').value.trim();if(!users.some(u=>u.email===to)||!v)return alert('Check recipient and message');msgs.push({from:current,to,text:v});$('msg').value='';save();chat()}
+function chat(){$('chat').innerHTML=msgs.filter(m=>m.from===current||m.to===current).map(m=>`<p>${esc(m.from)}: ${esc(m.text)}</p>`).join('')}
+function reel(){let f=$('vid').files[0];if(!f)return alert('Choose video');if(f.size>200000)return alert('Video too large for demo');let r=new FileReader();r.onload=()=>{reels.unshift({name:me().name,url:r.result});$('vid').value='';save();render()};r.readAsDataURL(f)}
+function report(e){notes.unshift({to:current,text:'Local report for '+e});save();render();alert('Report saved locally')}
+function logout(){current='';localStorage.removeItem('v12c');location.reload()}
+if(current&&me())enter();
+</script>
+</body>
+</html>
