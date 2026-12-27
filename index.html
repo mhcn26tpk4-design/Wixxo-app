@@ -3,69 +3,2601 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WIXXO V12</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
+<title>WIXXO V25</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#08070d;color:#fff;font:15px Arial}header{background:#171321;padding:18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}h1{color:#bd68ff;letter-spacing:4px;margin:0}main{max-width:650px;margin:auto;padding:12px}.card{background:#191623;border:1px solid #342642;border-radius:16px;padding:15px;margin:12px 0}button{background:#963de0;color:white;border:0;border-radius:10px;padding:10px;margin:3px;cursor:pointer}input,textarea{width:100%;padding:12px;margin:6px 0;background:#24202e;color:white;border:1px solid #51415e;border-radius:10px}.nav{position:sticky;bottom:0;background:#171321;display:flex;flex-wrap:wrap;justify-content:center;padding:8px}.hidden{display:none!important}.muted{color:#aaa;font-size:12px}.post img,.post video{width:100%;border-radius:12px}.story{display:inline-block;border:2px solid #bd68ff;border-radius:50%;padding:14px;margin:4px;cursor:pointer}.avatar{background:#963de0;border-radius:50%;padding:13px}.brand{color:#bd68ff}
+*{box-sizing:border-box}
+body{margin:0;background:#08080e;color:#fff;font-family:Arial;transition:.25s}
+header{height:65px;padding:17px 20px;background:#11111c;position:sticky;top:0;z-index:5;font-size:28px;font-weight:900;letter-spacing:1px;border-bottom:1px solid #28283b}
+.logo{background:linear-gradient(90deg,#00e5ff,#a000ff,#ff267e);-webkit-background-clip:text;background-clip:text;color:transparent}
+main{max-width:650px;margin:auto;padding:14px 12px 95px}
+.panel{background:#151520;border:1px solid #303044;border-radius:17px;padding:15px;margin-bottom:14px;animation:show .25s}
+@keyframes show{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+input,textarea{width:100%;padding:13px;background:#222230;color:white;border:1px solid #44445a;border-radius:11px;margin:6px 0;font-size:14px}
+textarea{resize:vertical;min-height:65px}
+button{border:0;border-radius:11px;padding:11px 14px;background:linear-gradient(100deg,#713bff,#ed278c);color:white;font-weight:bold;margin:3px;cursor:pointer;transition:.2s}
+button:active{transform:scale(.94)}
+button:hover{filter:brightness(1.2)}
+.actions{display:flex;flex-wrap:wrap;gap:4px}
+#chatLog{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;padding:6px 2px}
+.bubRow{display:flex;justify-content:flex-start}
+.bubRow.mine{justify-content:flex-end}
+.bub{max-width:78%;padding:8px 12px;border-radius:14px;background:rgba(127,127,127,.16);white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}
+.bub.them{border-bottom-left-radius:4px}
+.bub.me{background:#702cff;color:#fff;border-bottom-right-radius:4px}
+.bubMeta{opacity:.75;font-size:11px}
+.bubFoot{font-size:11px;opacity:.85;display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:2px}
+.bubFoot button{padding:0 6px;font-size:11px}
+.presence{color:#1a9e5a}
+.small{font-size:12px;color:#aaa}
+nav{position:fixed;bottom:0;left:0;right:0;background:#11111b;display:flex;justify-content:space-around;padding:9px 2px;border-top:1px solid #303044;z-index:9}
+nav button{background:transparent;font-size:11px;padding:9px 5px;margin:0}
+nav button.active{background:#702cff55;color:#d9baff}
+.hidden{display:none!important}
+#notifBadge{background:#e0245e;color:#fff;border-radius:9px;padding:0 5px;margin-left:3px;font-size:10px}
+.storyBar{display:flex;overflow-x:auto;gap:2px;padding-bottom:6px}
+.storyItem{display:inline-flex;flex-direction:column;align-items:center;width:70px;flex:0 0 auto;font-size:11px}
+.storyItem small{max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.storyTxt{width:58px;height:58px;border-radius:50%;background:#1c1c2b;font-size:9px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;overflow:hidden;word-break:break-word}
+#storyView{position:fixed;inset:0;background:#000e;z-index:31;display:flex;align-items:center;justify-content:center;padding:15px}
+.storyCard{background:#1c1c2b;border-radius:12px;padding:14px;max-width:360px;width:100%;max-height:90vh;overflow:auto}
+.storyCard img{max-width:100%;max-height:60vh;object-fit:contain;display:block;margin:8px 0}
+.reelFeed{height:calc(100vh - 230px);min-height:380px;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:12px;background:#000}
+.reelSlide{position:relative;height:100%;scroll-snap-align:start;overflow:hidden;background:#000}
+.reelVid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.reelBadge{position:absolute;left:12px;bottom:70px;display:flex;align-items:center;gap:8px;background:#000a;padding:6px 10px;border-radius:20px;color:#fff;font-size:14px}
+.reelAv{width:28px;height:28px;border-radius:50%;background:linear-gradient(45deg,#ff278c,#853cff);display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.reelFollow{font-size:12px;padding:3px 8px}
+.reelCap{position:absolute;left:12px;bottom:42px;right:80px;color:#fff;font-size:13px;text-shadow:0 1px 2px #000}
+.reelTime{position:absolute;left:12px;bottom:18px;color:#ddd}
+.reelSide{position:absolute;right:10px;bottom:70px;display:flex;flex-direction:column;gap:10px}
+.reelBtn{background:#000a;color:#fff;border-radius:22px;padding:8px 10px;font-size:16px;display:flex;flex-direction:column;align-items:center;min-width:48px}
+.reelN{font-size:11px}
+.reelPlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px;color:#fff;background:#0004;pointer-events:none}
+.reelCom{position:absolute;left:0;right:0;bottom:0;max-height:55%;overflow:auto;background:#11111cf2;padding:10px;border-radius:14px 14px 0 0;color:#fff}
+.reelComItem{font-size:13px;margin:6px 0}
+.reelComForm{display:flex;gap:6px}
+.reelComForm input{flex:1}
+.reelDel{font-size:11px;padding:2px 6px;margin-left:4px}
+.reelMsg{padding:20px}
+.post img{width:100%;max-height:450px;object-fit:cover;border-radius:13px;margin-top:8px;cursor:pointer}
+.story{display:inline-block;padding:3px;border-radius:50%;background:linear-gradient(45deg,#ff278c,#853cff);margin:5px;cursor:pointer}
+.story img{width:58px;height:58px;object-fit:cover;border-radius:50%;display:block}
+video{width:100%;border-radius:13px;max-height:650px;background:#000}
+.avatar{width:105px;height:105px;border-radius:50%;object-fit:cover;border:3px solid #a34aff}
+.stats{display:flex;justify-content:space-around;text-align:center;margin:17px 0}
+.stats b{display:block;font-size:21px}
+.comment{background:#222230;padding:10px;border-radius:9px;margin:6px 0}
+#toast{position:fixed;top:75px;left:50%;transform:translateX(-50%);background:#333;padding:12px 18px;border-radius:12px;display:none;z-index:40}
+#viewer{position:fixed;inset:0;background:#000e;z-index:30;display:none;align-items:center;justify-content:center;padding:15px}
+#viewer img{max-width:100%;max-height:85vh;object-fit:contain}
+#viewer .close{position:absolute;top:15px;right:15px}
+.light{background:#eee;color:#171721}
+.light .panel{background:white;color:#171721;border-color:#ddd}
+.light input,.light textarea{background:#eee;color:#171721}
+.light header,.light nav{background:#ddd}
+.light .comment{background:#eee}
+/* Mobile and rendering (added): narrow screens and off-screen posts */
+img,video{max-width:100%}
+.post{content-visibility:auto;contain-intrinsic-size:auto 180px}
+@media (max-width:480px){
+  header{height:auto;min-height:56px;padding:12px 14px;font-size:22px}
+  main{padding:10px 8px 96px}
+  nav button{font-size:10px;padding:8px 2px;min-width:0;flex:1 1 0}
+  input,textarea,select{font-size:16px}
+}
 </style>
 </head>
 <body>
-<header><h1>WIXXO</h1><span id="who">Guest</span></header>
+<header><span class="logo">WIXXO</span></header>
+<div id="toast"></div>
+<div id="viewer" onclick="closeViewer()">
+<button class="close">✕</button><img id="viewerImg" alt="">
+</div>
+<div id="storyView" class="hidden" onclick="closeStory()"></div>
+
 <main>
-<section id="auth" class="card">
-<h2 class="brand">Welcome to WIXXO</h2>
-<div id="reg"><input id="name" placeholder="Username"><input id="email" placeholder="Email"><input id="pass" type="password" placeholder="Password"><button onclick="register()">Create account</button><button onclick="toggle()">Login</button></div>
-<div id="log" class="hidden"><input id="le" placeholder="Email"><input id="lp" type="password" placeholder="Password"><button onclick="login()">Login</button><button onclick="toggle()">Register</button></div>
-</section>
-<div id="app" class="hidden">
 <section id="home">
-<div class="card"><h3>✨ Stories</h3><div id="stories"></div><input id="st" placeholder="Create a story"><button onclick="story()">+ Story</button></div>
-<div class="card"><h3>What's new?</h3><textarea id="txt" placeholder="Share your thoughts..."></textarea><input id="pic" type="file" accept="image/*"><button onclick="publish()">Publish post</button></div>
+<div class="panel">
+<h3>🟣 Online Stories</h3>
+<div id="storyAuth" class="small"></div>
+<div id="onlineStories" class="storyBar"></div>
+<textarea id="storyText" maxlength="200" placeholder="Γράψε ένα story (έως 200 χαρακτήρες)"></textarea>
+<input type="file" id="storyImg" accept="image/*">
+<button onclick="publishOnlineStory()">＋ Δημοσίευση story</button>
+</div>
+
+<div class="panel">
+<h3>✨ Stories</h3>
+<div id="stories"></div>
+<input type="file" id="storyFile" accept="image/*">
+<button onclick="addStory()">＋ Προσθήκη Story</button>
+</div>
+
+<div class="panel">
+<h3>Τι νέο υπάρχει;</h3>
+<textarea id="postText" placeholder="Μοιράσου τη στιγμή σου..."></textarea>
+<input type="file" id="postFile" accept="image/*">
+<button onclick="addPost()">＋ Δημοσίευση</button>
+</div>
+
+<div class="actions">
+<button onclick="setFilter('all')">Όλα</button>
+<button onclick="setFilter('following')">Ακολουθώ</button>
+</div>
 <div id="feed"></div>
 </section>
-<section id="explore" class="hidden"><div class="card"><h2>Explore WIXXO</h2><input id="q" placeholder="Find users..." oninput="explore()"><div id="people"></div></div></section>
-<section id="profile" class="hidden"><div class="card"><span class="avatar" id="av"></span><h2 id="pn"></h2><p id="bio"></p><p id="stats"></p><textarea id="nb" placeholder="Your bio"></textarea><button onclick="saveBio()">Save profile</button><h3>My posts</h3><div id="mine"></div></div></section>
-<section id="reels" class="hidden"><div class="card"><h2>WIXXO Reels</h2><input id="vid" type="file" accept="video/*"><button onclick="reel()">Upload Reel</button></div><div id="videos"></div></section>
-<section id="messages" class="hidden"><div class="card"><h2>Messages</h2><input id="to" placeholder="Recipient email"><input id="msg" placeholder="Write a message"><button onclick="send()">Send</button><div id="chat"></div></div></section>
-<section id="saved" class="hidden"><div class="card"><h2>Saved posts</h2><div id="saves"></div></div></section>
-<section id="alerts" class="hidden"><div class="card"><h2>Notifications</h2><div id="notes"></div></div></section>
-<section id="settings" class="hidden"><div class="card"><h2>Settings</h2><button onclick="logout()">Logout</button><p class="muted">WIXXO V12 • Social platform demo</p></div></section>
+
+<section id="search" class="hidden">
+<div class="panel">
+<h3>⌕ Explore WIXXO</h3>
+<p id="exploreMsg" class="small"></p>
+<input id="exploreUser" placeholder="Χρήστες, λέξεις ή #hashtag..." oninput="wixxoSearchUsers()">
+<div id="exploreSuggestBox"></div>
+<div id="exploreUserResults"></div>
 </div>
+<div class="panel"><h3>🔥 Τάσεις hashtag</h3><div id="exploreTrends"></div></div>
+<div class="panel"><h3>⭐ Δημοφιλείς αναρτήσεις</h3><div id="explorePopular"></div></div>
+<div class="panel"><h3>👥 Προτεινόμενοι λογαριασμοί</h3><div id="exploreSuggest"></div></div>
+<div class="panel"><h3>✦ Ανακάλυψε δημοσιεύσεις</h3><div id="exploreTagInfo" class="small"></div><div id="exploreGrid"></div></div>
+<div class="panel">
+<h3>Τοπικές δημοσιεύσεις (αυτή η συσκευή)</h3>
+<input id="searchInput" placeholder="Αναζήτησε δημοσιεύσεις..." oninput="render()">
+<div id="searchResults"></div>
+</div>
+</section>
+
+<section id="userProfile" class="hidden">
+<div class="panel" id="upBody"></div>
+</section>
+<section id="reels" class="hidden">
+<div class="panel">
+<h3>▶ WIXXO Reels</h3>
+<div id="reelAuth" class="small"></div>
+</div>
+<div id="onlineReelFeed" class="reelFeed"></div>
+<div class="panel">
+<h3>＋ Νέο Reel</h3>
+<input type="file" id="onlineReelFile" accept="video/*">
+<textarea id="onlineReelCaption" maxlength="200" placeholder="Λεζάντα (προαιρετικά)"></textarea>
+<div id="reelProgress" class="small"></div>
+<button id="reelUploadBtn" onclick="wixxoUploadReel()">＋ Ανέβασε Reel</button>
+</div>
+
+<div class="panel">
+<h3>Τοπικά Reels (αυτή η συσκευή)</h3>
+<p class="small">Μοιράσου τα βίντεό σου.</p>
+<input type="file" id="reelFile" accept="video/*">
+<button onclick="addReel()">＋ Ανέβασε Reel</button>
+</div>
+<div id="reelList"></div>
+</section>
+
+<section id="admin" class="hidden">
+<div class="panel"><h3>🛠 Πίνακας διαχείρισης</h3><p class="small">Μόνο για διαχειριστές. Η πρόσβαση ελέγχεται από τους κανόνες Firestore.</p><div id="adminBody"></div></div>
+</section>
+<section id="notifs" class="hidden">
+<div class="panel">
+<h3>🔔 Ειδοποιήσεις</h3>
+<div id="notifAuth" class="small"></div>
+<div class="actions"><button onclick="markAllNotifsRead()">Όλες ως διαβασμένες</button></div>
+<div id="notifList"></div>
+</div>
+<div class="panel">
+<h3>⚙ Ρυθμίσεις ειδοποιήσεων</h3>
+<label><input type="checkbox" id="np_enabled" onchange="setNotifPref('enabled',this.checked)"> Ειδοποιήσεις ενεργές</label>
+<label><input type="checkbox" id="np_likes" onchange="setNotifPref('likes',this.checked)"> Likes</label>
+<label><input type="checkbox" id="np_comments" onchange="setNotifPref('comments',this.checked)"> Σχόλια</label>
+<label><input type="checkbox" id="np_follows" onchange="setNotifPref('follows',this.checked)"> Ακολουθήσεις</label>
+<label><input type="checkbox" id="np_messages" onchange="setNotifPref('messages',this.checked)"> Μηνύματα</label>
+<p id="npMsg" class="small"></p>
+<p class="small">Οι ρυθμίσεις συγχρονίζονται σε όλες τις συσκευές όπου είσαι συνδεδεμένος.</p>
+</div>
+
+</section>
+<section id="messages" class="hidden">
+<div class="panel">
+<h3>✉ Μηνύματα</h3>
+<div id="msgAuth" class="small"></div>
+<input id="convSearch" placeholder="Αναζήτηση συνομιλίας..." oninput="wixxoRenderConvs()">
+<label class="small"><input type="checkbox" id="presToggle" onchange="wixxoSetShowOnline(this.checked)"> Δείξε σε όσους μιλάω ότι είμαι online</label>
+<div id="convList"></div>
+<div id="chatBox" class="hidden">
+<h4 id="chatTitle"></h4>
+<div id="chatPresence" class="small presence"></div>
+<input id="chatFind" placeholder="Αναζήτηση στη συνομιλία..." oninput="wixxoRenderChat()">
+<div id="chatLog"></div>
+<textarea id="msgText" maxlength="1000" placeholder="Γράψε μήνυμα..."></textarea>
+<button onclick="sendMessage()">Αποστολή</button>
+</div>
+<div id="msgList"></div>
+</div>
+</section>
+
+<section id="profile" class="hidden">
+<button id="adminOpen" class="hidden" onclick="page('admin',null)">🛠 Πίνακας διαχείρισης</button>
+<div class="panel" id="privacyPanel">
+<h3>🛡 Απόρρητο και ασφάλεια</h3>
+<label class="small"><input type="checkbox" id="privToggle" onchange="setPrivate(this.checked)"> Ιδιωτικός λογαριασμός: μόνο οι εγκεκριμένοι ακόλουθοι βλέπουν τις αναρτήσεις μου</label>
+<h4>Αιτήματα ακολούθησης</h4>
+<div id="reqList"></div>
+<h4>Αποκλεισμένοι χρήστες</h4>
+<div id="blockList"></div>
+</div>
+
+<div class="panel">
+<h3>🔐 Λογαριασμός</h3>
+<div id="authOut">
+<input id="authName" placeholder="Όνομα (για νέο λογαριασμό)">
+<input id="authEmail" type="email" placeholder="Email">
+<input id="authPass" type="password" placeholder="Κωδικός (τουλάχιστον 6 χαρακτήρες)">
+<div class="actions">
+<button onclick="authLogin()">Σύνδεση</button>
+<button onclick="authRegister()">Δημιουργία λογαριασμού</button>
+<button onclick="authReset()">Ξέχασα τον κωδικό</button>
+</div>
+</div>
+<div id="authIn" class="hidden">
+<p>Συνδεδεμένος ως <b id="authEmailShown"></b></p>
+<p class="small">UID: <span id="authUid"></span></p>
+<button onclick="authLogout()">Αποσύνδεση</button>
+</div>
+<p id="authMsg" class="small"></p>
+</div>
+<div class="panel" style="text-align:center">
+<img id="avatarPreview" class="avatar" alt="" style="display:none">
+<h2 id="profileTitle"></h2>
+<p id="profileHandle" class="small"></p>
+<p id="profileBio" class="small"></p>
+<div class="stats">
+<div><b id="postCount">0</b>Posts</div>
+<div><b id="followersCount">0</b>Ακόλουθοι</div>
+<div><b id="followingCount">0</b>Ακολουθείς</div>
+</div>
+<input id="displayName" maxlength="60" placeholder="Εμφανιζόμενο όνομα">
+<input id="username" maxlength="30" placeholder="Όνομα χρήστη (3–30, γράμματα, αριθμοί, _)">
+<textarea id="bio" maxlength="300" placeholder="Βιογραφικό"></textarea>
+<input type="file" id="avatarFile" accept="image/*">
+<button onclick="saveProfile()">Αποθήκευση προφίλ</button>
+</div>
+<div class="panel">
+<h3>★ Τοπικά αποθηκευμένα (αυτή η συσκευή)</h3>
+<div id="saved"></div>
+</div>
+<div class="panel">
+<h3>🔖 Αποθηκευμένα (online)</h3>
+<p class="small">Μόνο εσύ τα βλέπεις. Συγχρονίζονται στις συσκευές σου.</p>
+<div id="onlineSaved"></div>
+</div>
+</section>
+
+<section id="notifications" class="hidden">
+<div class="panel">
+<h3>🔔 Ειδοποιήσεις</h3>
+<div id="noticeList"></div>
+<button onclick="clearNotices()">Καθαρισμός</button>
+</div>
+</section>
+
+<section id="settings" class="hidden">
+<div class="panel">
+<h3>⚙ Ρυθμίσεις WIXXO</h3>
+<p>Εμφάνιση εφαρμογής</p>
+<button onclick="toggleTheme()">Αλλαγή εμφάνισης</button>
+<p>Τα δεδομένα σου</p>
+<button onclick="exportData()">Εξαγωγή δεδομένων</button>
+<p class="small">WIXXO V25 • Τα δεδομένα μένουν στον browser σου</p>
+</div>
+</section>
 </main>
-<nav id="nav" class="nav hidden">
-<button onclick="show('home')">Home</button><button onclick="show('explore')">Explore</button><button onclick="show('reels')">Reels</button><button onclick="show('messages')">Chat</button><button onclick="show('profile')">Profile</button><button onclick="show('saved')">Saved</button><button onclick="show('alerts')">Alerts</button><button onclick="show('settings')">Settings</button>
+
+<nav>
+<button class="active" onclick="page('home',this)">⌂<br>Αρχική</button>
+<button onclick="page('search',this)">⌕<br>Αναζήτηση</button>
+<button onclick="page('reels',this)">▶<br>Reels</button>
+<button onclick="page('messages',this)">✉<br>Μηνύματα</button>
+<button onclick="page('notifs',this)">🔔<br>Ειδοπ.<span id="notifBadge" class="hidden"></span></button>
+<button onclick="page('profile',this)">●<br>Προφίλ</button>
+<button onclick="page('settings',this)">⚙<br>Ρυθμίσεις</button>
 </nav>
+
+<!-- Firebase: initialises the app and Authentication only. The rest of WIXXO is unchanged. -->
+<script type="module">
+// Local shorthand for getElementById (the module no longer relies on the classic script's $)
+const $ = id => document.getElementById(id);
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, addDoc, onSnapshot, query, orderBy, limit, getDocs, deleteDoc, where, updateDoc, writeBatch, Timestamp, startAt, endAt, runTransaction, getCountFromServer, deleteField } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import { getStorage, ref as sRef, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA4OdPs-0MqR1lgC3YWL5I-iMxmR2HH-N0",
+  authDomain: "wixxo-f100b.firebaseapp.com",
+  projectId: "wixxo-f100b",
+  storageBucket: "wixxo-f100b.firebasestorage.app",
+  messagingSenderId: "37622469460",
+  appId: "1:37622469460:web:76a7f7fd1b03be15faeec1",
+  measurementId: "G-9JVVPG4C43"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+window.wixxoFirebase = { app: firebaseApp, auth };
+const db = getFirestore(firebaseApp);
+const storage = getStorage(firebaseApp);
+
+// Error messages in Greek, keyed by Firebase error code
+const AUTH_ERRORS = {
+  'auth/missing-email': 'Γράψε το email σου.',
+  'auth/invalid-email': 'Το email δεν είναι έγκυρο.',
+  'auth/missing-password': 'Γράψε τον κωδικό σου.',
+  'auth/weak-password': 'Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες.',
+  'auth/email-already-in-use': 'Υπάρχει ήδη λογαριασμός με αυτό το email. Κάνε σύνδεση.',
+  'auth/invalid-credential': 'Λάθος email ή κωδικός.',
+  'auth/wrong-password': 'Λάθος κωδικός.',
+  'auth/user-not-found': 'Δεν βρέθηκε λογαριασμός με αυτό το email.',
+  'auth/too-many-requests': 'Πολλές προσπάθειες. Δοκίμασε ξανά αργότερα.',
+  'auth/network-request-failed': 'Πρόβλημα σύνδεσης στο internet. Έλεγξε τη σύνδεσή σου.',
+  'auth/operation-not-allowed': 'Η σύνδεση με email και κωδικό δεν είναι ενεργή στο Firebase (Authentication → Sign-in method).',
+  'auth/unauthorized-domain': 'Αυτός ο domain δεν είναι εξουσιοδοτημένος. Πρόσθεσέ τον στο Firebase Authentication → Settings → Authorized domains.',
+  'auth/invalid-api-key': 'Το API key του Firebase δεν είναι έγκυρο.'
+};
+function authError(e){ console.warn('Auth error:', e.code); return AUTH_ERRORS[e.code] || 'Κάτι πήγε στραβά. Δοκίμασε ξανά.'; }
+const $a = id => document.getElementById(id);
+function authMsg(text, ok){ const m = $a('authMsg'); m.textContent = text; m.style.color = ok ? '#7dffb0' : '#ff8a8a'; }
+function emailVal(){ return $a('authEmail').value.trim(); }
+function passVal(){ return $a('authPass').value; }
+function clearPass(){ $a('authPass').value = ''; }
+function updateAuthUI(u){
+  $a('authOut').classList.toggle('hidden', !!u);
+  $a('authIn').classList.toggle('hidden', !u);
+  if(u){ $a('authEmailShown').textContent = u.email || ''; $a('authUid').textContent = u.uid; }
+}
+
+// Firestore users/{uid}: the document id is the Firebase Auth UID
+function dbErr(e){
+  console.warn('Firestore error:', e.code);
+  if(e.code === 'permission-denied') return 'Η βάση δεδομένων απέρριψε την αποθήκευση του προφίλ. Οι κανόνες Firestore χρειάζονται ενημέρωση.';
+  if(e.code === 'unavailable') return 'Η βάση δεδομένων δεν είναι διαθέσιμη αυτή τη στιγμή.';
+  return 'Το προφίλ δεν αποθηκεύτηκε. Δοκίμασε ξανά.';
+}
+// ---- Usernames and visibility ----
+// Username key: the lower-case name, computed in the app (Firestore rules cannot lower-case Greek letters)
+const usernameKeyOf = name => String(name || '').toLowerCase();
+// Name suggested from the e-mail when no username was typed (only letters, digits and _)
+function defaultUsername(email){
+  const s = String(email || '').split('@')[0].replace(/[^\p{L}\p{N}_]/gu, '_').slice(0, 30);
+  return s.length >= 3 ? s : 'user_' + Math.random().toString(36).slice(2, 8);
+}
+// Claims usernames/{key} for this user. A name held by someone else is refused.
+// Returns true when the claim was created now (so it can be released if the next write fails).
+async function claimUsername(uid, key){
+  const nameRef = doc(db, 'usernames', key);
+  return runTransaction(db, async tx => {
+    const s = await tx.get(nameRef);
+    if(s.exists()){
+      if(s.data().uid !== uid){ const err = new Error('taken'); err.code = 'username-taken'; throw err; }
+      return false;
+    }
+    tx.set(nameRef, { uid, createdAt: serverTimestamp() });
+    return true;
+  });
+}
+// 'public' or 'private', as the author's current privacy setting says (the rules check this value)
+async function currentVisibilityOf(uid){
+  const s = await getDoc(doc(db, 'users', uid));
+  return s.exists() && s.data().isPrivate === true ? 'private' : 'public';
+}
+// Sets visibility on the user's own posts and stories after a privacy change (also fills it in on older posts).
+// Only documents whose visibility differs are written. Throws if any write fails.
+async function syncVisibility(uid, isPrivate){
+  const vis = isPrivate ? 'private' : 'public';
+  const [posts, stories] = await Promise.all([
+    getDocs(query(collection(db, 'posts'), where('authorId', '==', uid), limit(500))),
+    getDocs(query(collection(db, 'stories'), where('authorId', '==', uid), limit(500)))
+  ]);
+  const jobs = [
+    ...posts.docs.filter(d => d.data().visibility !== vis).map(d => updateDoc(d.ref, { visibility: vis, updatedAt: serverTimestamp() })),
+    ...stories.docs.filter(d => d.data().visibility !== vis).map(d => updateDoc(d.ref, { visibility: vis }))
+  ];
+  const results = await Promise.allSettled(jobs);
+  const failed = results.filter(r => r.status === 'rejected').length;
+  if(failed) throw Object.assign(new Error('visibility'), { code: 'visibility-partial', failed });
+  return jobs.length;
+}
+async function createUserDoc(u, username){
+  const ref = doc(db, 'users', u.uid);
+  const snap = await getDoc(ref);
+  if(snap.exists()) return { username: snap.data().username || username }; // never overwrite existing data
+  const key = usernameKeyOf(username);
+  // The name is claimed first: the users rule checks the claim
+  const claimedNow = await claimUsername(u.uid, key);
+  try{
+    await setDoc(ref, { username, usernameKey: key, createdAt: serverTimestamp() }); // email is not stored in the public profile
+  }catch(e){
+    if(claimedNow) await deleteDoc(doc(db, 'usernames', key)).catch(() => {});
+    throw e;
+  }
+  return { username };
+}
+async function loadUserDoc(u){
+  const ref = doc(db, 'users', u.uid);
+  const snap = await getDoc(ref);
+  if(!snap.exists()) return null;
+  const d = snap.data();
+  // Older profiles stored the email in the public document: remove it from the own document
+  if('email' in d){
+    try{ await updateDoc(ref, { email: deleteField() }); delete d.email; }
+    catch(e){ console.warn('Email cleanup:', e.code || e.message); }
+  }
+  return d;
+}
+
+window.authRegister = async () => {
+  const email = emailVal(), pass = passVal(), name = $a('authName').value.trim();
+  if(!email) return authMsg(AUTH_ERRORS['auth/missing-email']);
+  if(!pass) return authMsg(AUTH_ERRORS['auth/missing-password']);
+  if(pass.length < 6) return authMsg(AUTH_ERRORS['auth/weak-password']);
+  if(name && !USERNAME_RE.test(name)) return authMsg('Το όνομα χρήστη πρέπει να έχει 3 έως 30 γράμματα, αριθμούς ή το _ (χωρίς κενά).');
+  try{
+    window.pendingName = name;
+    const c = await createUserWithEmailAndPassword(auth, email, pass);
+    if(name) await updateProfile(c.user, { displayName: name });
+    clearPass();
+    try{
+      const remote = await createUserDoc(c.user, name || defaultUsername(email));
+      window.wixxoOnAuth(c.user, remote);
+      authMsg('Ο λογαριασμός δημιουργήθηκε και έγινε σύνδεση.', true);
+    }catch(dbe){
+      window.wixxoOnAuth(c.user, null);
+      authMsg('Ο λογαριασμός δημιουργήθηκε, αλλά: ' + dbErr(dbe), false);
+    }
+  }catch(e){ window.pendingName = ''; authMsg(authError(e)); }
+};
+window.authLogin = async () => {
+  const email = emailVal(), pass = passVal();
+  if(!email) return authMsg(AUTH_ERRORS['auth/missing-email']);
+  if(!pass) return authMsg(AUTH_ERRORS['auth/missing-password']);
+  try{
+    await signInWithEmailAndPassword(auth, email, pass);
+    clearPass();
+    authMsg('Συνδέθηκες.', true);
+  }catch(e){ authMsg(authError(e)); }
+};
+window.authLogout = async () => {
+  try{
+    await signOut(auth);
+    authMsg('Αποσυνδέθηκες.', true);
+  }catch(e){ authMsg(authError(e)); }
+};
+window.authReset = async () => {
+  const email = emailVal();
+  if(!email) return authMsg(AUTH_ERRORS['auth/missing-email']);
+  try{
+    await sendPasswordResetEmail(auth, email);
+    authMsg('Αν υπάρχει λογαριασμός με αυτό το email, στάλθηκε σύνδεσμος επαναφοράς. Έλεγξε και τα ανεπιθύμητα.', true);
+  }catch(e){ authMsg(authError(e)); }
+};
+
+// Keeps the signed-in state in step with the page; the app logic lives in the classic script
+// ---- Online posts: Firestore posts + Storage images ----
+let unsubFeed = null;
+const nameCache = {};
+
+function postErr(e){
+  console.warn('Post error:', e.code || e.message);
+  if(e.code === 'permission-denied' || e.code === 'storage/unauthorized') return 'Η δημοσίευση απορρίφθηκε από τους κανόνες ασφαλείας. Οι κανόνες Firestore και Storage χρειάζονται ενημέρωση.';
+  if(e.code === 'storage/quota-exceeded') return 'Ο χώρος αποθήκευσης εικόνων είναι γεμάτος.';
+  if(e.code === 'unavailable' || e.code === 'storage/retry-limit-exceeded' || e.code === 'auth/network-request-failed') return 'Πρόβλημα σύνδεσης. Δοκίμασε ξανά.';
+  return 'Η δημοσίευση απέτυχε. Δοκίμασε ξανά.';
+}
+const nameInflight = {};
+function usernameOf(uid){
+  if(!uid) return Promise.resolve('Χρήστης');
+  if(uid in nameCache) return Promise.resolve(nameCache[uid]);
+  // one request per user, even when many posts by the same author load at once
+  if(!nameInflight[uid]){
+    nameInflight[uid] = (async () => {
+      try{
+        const s = await getDoc(doc(db, 'users', uid));
+        nameCache[uid] = (s.exists() && s.data().username) ? s.data().username : 'Χρήστης';
+      }catch(e){ nameCache[uid] = 'Χρήστης'; }
+      finally{ delete nameInflight[uid]; }
+      return nameCache[uid];
+    })();
+  }
+  return nameInflight[uid];
+}
+// ---- Online follows: follows/{follower}_{following} in Firestore ----
+let unsubFollowing = null, unsubFollowers = null;
+window.wixxoFollowSet = new Set();
+window.wixxoFollowingCount = 0;
+window.wixxoFollowerCount = 0;
+function followErr(e){
+  console.warn('Follow error:', e.code || e.message);
+  if(e.code === 'permission-denied') return 'Η ενέργεια απορρίφθηκε. Συνδέσου ξανά και δοκίμασε.';
+  if(e.code === 'unavailable' || e.code === 'auth/network-request-failed') return 'Πρόβλημα σύνδεσης. Δοκίμασε ξανά.';
+  return 'Η ενέργεια δεν ολοκληρώθηκε. Δοκίμασε ξανά.';
+}
+function refreshFollowUI(){
+  if($('followingCount')) $('followingCount').textContent = window.wixxoFollowingCount;
+  if($('followersCount')) $('followersCount').textContent = window.wixxoFollowerCount;
+  if(window.wixxoRenderFeed) window.wixxoRenderFeed();
+  if(window.wixxoRestartStories) window.wixxoRestartStories();
+  if(window.wixxoRefreshReelFollow) window.wixxoRefreshReelFollow();
+  if(window.wixxoRefreshExplore) window.wixxoRefreshExplore();
+}
+function stopFollows(){
+  if(unsubFollowing){ unsubFollowing(); unsubFollowing = null; }
+  if(unsubFollowers){ unsubFollowers(); unsubFollowers = null; }
+  window.wixxoFollowSet = new Set();
+  window.wixxoFollowingCount = 0;
+  window.wixxoFollowerCount = 0;
+  refreshFollowUI();
+}
+function startFollows(uid){
+  stopFollows();
+  unsubFollowing = onSnapshot(query(collection(db, 'follows'), where('followerId', '==', uid)),
+    snap => {
+      window.wixxoFollowSet = new Set(snap.docs.map(d => d.data().followingId));
+      window.wixxoFollowingCount = snap.size;
+      refreshFollowUI();
+    },
+    err => console.warn('Following list error:', err.code));
+  unsubFollowers = onSnapshot(query(collection(db, 'follows'), where('followingId', '==', uid)),
+    snap => {
+      window.wixxoFollowerCount = snap.size;
+      refreshFollowUI();
+    },
+    err => console.warn('Followers list error:', err.code));
+}
+window.onlineFollow = async targetUid => {
+  const u = auth.currentUser;
+  if(!u) return window.toast('Συνδέσου για να ακολουθήσεις');
+  if(!targetUid) return;
+  if(targetUid === u.uid) return window.toast('Δεν μπορείς να ακολουθήσεις τον εαυτό σου');
+  if(window.wixxoPrivacy.blocked.has(targetUid)) return window.toast('Έχεις αποκλείσει αυτόν τον χρήστη. Άρε τον αποκλεισμό από το προφίλ σου.');
+  if(window.wixxoFollowSet.has(targetUid)) return window.toast('Ακολουθείς ήδη αυτόν τον χρήστη');
+  const ref = doc(db, 'follows', `${u.uid}_${targetUid}`);
+  try{
+    const s = await getDoc(ref);
+    if(s.exists()) return window.toast('Ακολουθείς ήδη αυτόν τον χρήστη');
+    const tgt = await getDoc(doc(db, 'users', targetUid));
+    if(tgt.exists() && tgt.data().isPrivate === true){
+      const rq = doc(db, 'followRequests', `${u.uid}_${targetUid}`);
+      if((await getDoc(rq)).exists()) return window.toast('Έχεις ήδη στείλει αίτημα σε αυτόν τον χρήστη');
+      await setDoc(rq, { requesterId: u.uid, targetId: targetUid, requesterName: (await usernameOf(u.uid)).slice(0, 60), createdAt: serverTimestamp() });
+      return window.toast('Στάλθηκε αίτημα ακολούθησης. Ο λογαριασμός είναι ιδιωτικός.');
+    }
+    await setDoc(ref, { followerId: u.uid, followingId: targetUid, createdAt: serverTimestamp() });
+    notifyUser(targetUid, 'follow', '', '');
+    window.toast('Τον ακολουθείς τώρα');
+  }catch(e){ window.toast(followErr(e)); }
+};
+window.onlineUnfollow = async targetUid => {
+  const u = auth.currentUser;
+  if(!u) return window.toast('Συνδέσου πρώτα');
+  if(!window.wixxoFollowSet.has(targetUid)) return;
+  try{
+    await deleteDoc(doc(db, 'follows', `${u.uid}_${targetUid}`));
+    window.toast('Σταμάτησες να τον ακολουθείς');
+  }catch(e){ window.toast(followErr(e)); }
+};
+const followBusy = new Set();
+window.onlineToggleFollow = targetUid => {
+  if(followBusy.has(targetUid)) return Promise.resolve();
+  followBusy.add(targetUid);
+  const run = window.wixxoFollowSet.has(targetUid) ? window.onlineUnfollow(targetUid) : window.onlineFollow(targetUid);
+  return Promise.resolve(run).finally(() => followBusy.delete(targetUid));
+};
+
+function publishOnline(list){
+  window.wixxoOnlinePosts = list;
+  if(window.wixxoLoadPrivateFlags) window.wixxoLoadPrivateFlags(list.map(p => p.authorId));
+  window.wixxoFeedError = '';
+  if(window.wixxoRenderFeed) window.wixxoRenderFeed();
+}
+// ---- Live likes and comments per online post (Firestore listeners) ----
+const postStats = window.wixxoStats;
+const commentDrafts = window.wixxoDrafts;
+const statUnsubs = new Map(); // postId -> [unsubLikes, unsubComments]
+function clearStats(){
+  statUnsubs.forEach(list => list.forEach(f => f()));
+  statUnsubs.clear();
+  for(const k in postStats) delete postStats[k];
+}
+function syncStats(ids){
+  const want = new Set(ids);
+  statUnsubs.forEach((list, id) => {
+    if(!want.has(id)){ list.forEach(f => f()); statUnsubs.delete(id); delete postStats[id]; }
+  });
+  ids.forEach(id => { if(!statUnsubs.has(id)) listenStats(id); });
+}
+function listenStats(id){
+  const s = postStats[id] = { likes: 0, liked: false, comments: 0, commentList: [] };
+  // Likes: one document per user (id = uid), so a user can only like once
+  const uLikes = onSnapshot(collection(db, 'posts', id, 'likes'),
+    snap => {
+      const uid = auth.currentUser ? auth.currentUser.uid : null;
+      s.likes = snap.size;
+      s.liked = !!uid && snap.docs.some(d => d.id === uid);
+      paintStats(id);
+    },
+    err => console.warn('Likes listener:', err.code));
+  const uComments = onSnapshot(query(collection(db, 'posts', id, 'comments'), orderBy('createdAt', 'asc'), limit(200)),
+    snap => {
+      s.comments = snap.size;
+      s.commentList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      paintStats(id);
+      paintComments(id);
+    },
+    err => console.warn('Comments listener:', err.code));
+  statUnsubs.set(id, [uLikes, uComments]);
+}
+function paintStats(id){
+  const s = postStats[id] || { likes: 0, liked: false, comments: 0 };
+  const lk = $('lk-' + id);
+  if(lk) lk.innerHTML = `${s.liked ? '♥' : '♡'} ${s.likes}`;
+  const cc = $('cc-' + id);
+  if(cc) cc.textContent = `Σχόλια (${s.comments})`;
+}
+async function paintComments(id){
+  const el = $('cml-' + id);
+  const s = postStats[id];
+  if(!el || !s) return;
+  const tok = s.tok = (s.tok || 0) + 1;
+  const uid = window.wixxoUid;
+  const parts = await Promise.all(s.commentList.map(async c => {
+    const name = await usernameOf(c.authorId || '');
+    const del = uid && c.authorId === uid
+      ? ` <button onclick="onlineDeleteComment(${arg(id)},${arg(c.id)})">Διαγραφή</button>`
+      : '';
+    return `<div class="comment"><b>${esc(name)}</b><br>${esc(c.text)}${del}</div>`;
+  }));
+  if(s.tok !== tok) return; // a newer update already ran
+  el.innerHTML = parts.join('');
+}
+function paintAllPosts(){
+  for(const id in postStats){ paintStats(id); paintComments(id); }
+}
+window.wixxoPaintAll = paintAllPosts;
+
+const commentBusy = new Set();
+window.onlineAddComment = postId => {
+  if(commentBusy.has(postId)) return Promise.resolve();
+  commentBusy.add(postId);
+  return addCommentOnce(postId).finally(() => commentBusy.delete(postId));
+};
+async function addCommentOnce(postId){
+  const u = auth.currentUser;
+  if(!u) return window.toast('Συνδέσου για να σχολιάσεις');
+  const text = (commentDrafts[postId] || '').trim();
+  if(!text) return window.toast('Γράψε ένα σχόλιο');
+  if(text.length > 500) return window.toast('Το σχόλιο είναι πολύ μεγάλο (έως 500 χαρακτήρες)');
+  try{
+    const name = (await usernameOf(u.uid)).slice(0, 60);
+    await addDoc(collection(db, 'posts', postId, 'comments'), {
+      authorId: u.uid,
+      authorName: name,
+      text,
+      createdAt: serverTimestamp()
+    });
+    notifyPostAuthor(postId, 'comment', text);
+    commentDrafts[postId] = '';
+    const ta = $('cin-' + postId);
+    if(ta) ta.value = '';
+  }catch(e){ window.toast(postErr(e)); }
+};
+window.onlineDeleteComment = async (postId, commentId) => {
+  try{
+    await deleteDoc(doc(db, 'posts', postId, 'comments', commentId));
+  }catch(e){ window.toast(postErr(e)); }
+};
+
+function stopFeed(){ clearStats(); if(unsubFeed){ unsubFeed(); unsubFeed = null; } }
+function startFeed(){
+  stopFeed();
+  unsubFeed = onSnapshot(
+    query(collection(db, 'posts'), where('visibility', '==', 'public'), orderBy('createdAt', 'desc'), limit(50)),
+    async snap => {
+      const items = await Promise.all(snap.docs.map(async d => {
+        const p = d.data();
+        return {
+          id: d.id,
+          authorId: p.authorId || '',
+          author: await usernameOf(p.authorId || ''),
+          text: p.text || '',
+          imageUrl: p.imageUrl || '',
+          imagePath: p.imagePath || '',
+          hidden: p.hidden === true
+        };
+      }));
+      syncStats(snap.docs.map(d => d.id));
+      publishOnline(items);
+    },
+    err => {
+      console.warn('Feed error:', err.code);
+      window.wixxoOnlinePosts = [];
+      window.wixxoFeedError = err.code || 'error';
+      if(window.wixxoRenderFeed) window.wixxoRenderFeed();
+    }
+  );
+}
+
+// Called by the classic script when the user publishes
+let postBusy = null;
+// A second publish while the first upload runs waits for it instead of posting twice
+window.wixxoCreatePost = (text, file) => {
+  if(postBusy) return postBusy;
+  postBusy = createPostOnce(text, file).finally(() => { postBusy = null; });
+  return postBusy;
+};
+async function createPostOnce(text, file){
+  const u = auth.currentUser;
+  if(!u) throw new Error('Συνδέσου για να δημοσιεύσεις.');
+  try{
+    let imageUrl = '', imagePath = '';
+    if(file){
+      const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-60) || 'image';
+      imagePath = `posts/${u.uid}/${Date.now()}_${safe}`;
+      const r = sRef(storage, imagePath);
+      await uploadBytes(r, file, { contentType: file.type });
+      imageUrl = await getDownloadURL(r);
+    }
+    const now = serverTimestamp();
+    const data = {
+      authorId: u.uid,
+      authorName: (await usernameOf(u.uid)).slice(0, 60),
+      text: text.slice(0, 2000),
+      ...postTerms(text),
+      visibility: await currentVisibilityOf(u.uid),
+      createdAt: now,
+      updatedAt: now
+    };
+    // Image fields are only written when there is an image (text-only posts keep the current rule shape)
+    if(imageUrl){ data.imageUrl = imageUrl; data.imagePath = imagePath; }
+    await addDoc(collection(db, 'posts'), data);
+  }catch(e){ throw new Error(postErr(e)); }
+};
+
+// Called by the classic script when the user presses like on an online post
+// A second tap while the first request runs is ignored (no double like or notification)
+const likeBusy = new Set();
+window.onlineLike = postId => {
+  if(likeBusy.has(postId)) return Promise.resolve();
+  likeBusy.add(postId);
+  return likeOnce(postId).finally(() => likeBusy.delete(postId));
+};
+async function likeOnce(postId){
+  const u = auth.currentUser;
+  if(!u) return window.toast('Συνδέσου για να κάνεις like');
+  const ref = doc(db, 'posts', postId, 'likes', u.uid);
+  try{
+    const s = await getDoc(ref);
+    if(s.exists()) await deleteDoc(ref);
+    else { await setDoc(ref, { createdAt: serverTimestamp() }); notifyPostAuthor(postId, 'like', ''); }
+    // the likes listener updates the button in real time
+  }catch(e){ window.toast(postErr(e)); }
+};
+
+// ---- Private messages (module side) ----
+// ---- Message receipts, deletion and online status ----
+// Online status is written by the owner with a server timestamp (rules require lastSeen == request.time),
+// and shown only when the owner switched it on and the timestamp is recent.
+const presenceUnsubs = new Map();
+let presenceTimer = null, presenceTick = null;
+const readInFlight = new Set();
+window.wixxoPresence = {};   // uid -> { show, lastSeen (ms) }
+window.wixxoShowOnline = false;
+function watchPresence(uid){
+  if(!uid || presenceUnsubs.has(uid)) return;
+  presenceUnsubs.set(uid, onSnapshot(doc(db, 'presence', uid),
+    snap => {
+      const d = snap.exists() ? snap.data() : null;
+      window.wixxoPresence[uid] = d
+        ? { show: d.showOnline === true, lastSeen: d.lastSeen && d.lastSeen.toMillis ? d.lastSeen.toMillis() : 0 }
+        : { show: false, lastSeen: 0 };
+      if(window.wixxoRenderMessages) window.wixxoRenderMessages();
+    },
+    err => {
+      console.warn('Presence error:', err.code || err.message);
+      window.wixxoPresence[uid] = { show: false, lastSeen: 0 };
+      presenceUnsubs.delete(uid);
+    }));
+}
+// Text shown to others: only when online status is shared and the last heartbeat is under 150 s old
+function presenceText(uid){
+  const p = window.wixxoPresence[uid];
+  if(!p || !p.show || !p.lastSeen) return '';
+  return Date.now() - p.lastSeen < 150000 ? '🟢 Online τώρα' : '';
+}
+window.wixxoPresenceText = presenceText;
+async function writePresence(on){
+  const u = auth.currentUser; if(!u) return;
+  await setDoc(doc(db, 'presence', u.uid), { showOnline: !!on, lastSeen: serverTimestamp() });
+}
+window.wixxoSetShowOnline = async on => {
+  window.wixxoShowOnline = !!on;
+  try{ await writePresence(!!on); }
+  catch(e){ window.toast(msgErr(e)); window.wixxoShowOnline = false; }
+  if(window.wixxoRenderMessages) window.wixxoRenderMessages();
+};
+function startPresence(uid){
+  stopPresence();
+  getDoc(doc(db, 'presence', uid)).then(s => {
+    window.wixxoShowOnline = s.exists() && s.data().showOnline === true;
+    const tg = document.getElementById('presToggle'); if(tg) tg.checked = window.wixxoShowOnline;
+    if(window.wixxoShowOnline) writePresence(true).catch(e => console.warn('Presence write:', e.code || e.message));
+    if(window.wixxoRenderMessages) window.wixxoRenderMessages();
+  }).catch(e => console.warn('Presence read:', e.code || e.message));
+  presenceTimer = setInterval(() => { if(window.wixxoShowOnline) writePresence(true).catch(() => {}); }, 60000);
+  presenceTick = setInterval(() => { if(window.wixxoRenderMessages) window.wixxoRenderMessages(); }, 30000);
+}
+function stopPresence(){
+  if(presenceTimer){ clearInterval(presenceTimer); presenceTimer = null; }
+  if(presenceTick){ clearInterval(presenceTick); presenceTick = null; }
+  presenceUnsubs.forEach(f => f()); presenceUnsubs.clear();
+  window.wixxoPresence = {};
+  window.wixxoShowOnline = false;
+}
+// Marks incoming messages as read (the recipient writes readAt once, with the server time)
+function markRead(cid, docs){
+  const me = auth.currentUser; if(!me) return;
+  docs.forEach(d => {
+    const m = d.data();
+    if(m.senderId === me.uid || m.readAt || readInFlight.has(d.id)) return;
+    readInFlight.add(d.id);
+    updateDoc(doc(db, 'conversations', cid, 'messages', d.id), { readAt: serverTimestamp() })
+      .catch(e => console.warn('Read receipt:', e.code || e.message))
+      .finally(() => readInFlight.delete(d.id));
+  });
+}
+// Deletes one of my own messages. If it was the newest one, the conversation preview is updated too.
+window.wixxoDeleteMessage = async mid => {
+  const me = auth.currentUser, w = window.wixxoChatWith;
+  if(!me || !w) return;
+  if(!confirm('Να διαγραφεί αυτό το μήνυμα; Η ενέργεια δεν αναιρείται.')) return;
+  const cid = convIdFor(me.uid, w.uid);
+  const msgs = window.wixxoChatMsgs || [];
+  const idx = msgs.findIndex(m => m.id === mid);
+  if(idx < 0 || msgs[idx].senderId !== me.uid) return;
+  const wasLast = idx === msgs.length - 1;
+  try{
+    await deleteDoc(doc(db, 'conversations', cid, 'messages', mid));
+    if(wasLast){
+      const prev = msgs[idx - 1];
+      await updateDoc(doc(db, 'conversations', cid), {
+        lastText: prev && prev.text ? prev.text.slice(0, 100) : 'Το μήνυμα διαγράφηκε',
+        lastSenderId: me.uid,
+        updatedAt: serverTimestamp()
+      });
+    }
+  }catch(e){ window.toast(msgErr(e)); }
+};
+
+let unsubConvs = null, unsubChat = null;
+function convIdFor(a, b){ return [a, b].sort().join('_'); }
+function msgErr(e){
+  console.warn('Message error:', e.code || e.message);
+  if(e.code === 'permission-denied') return 'Δεν έχεις άδεια για αυτή τη συνομιλία ή οι κανόνες ασφαλείας δεν επιτρέπουν την ενέργεια.';
+  if(e.code === 'unavailable' || e.code === 'auth/network-request-failed') return 'Πρόβλημα σύνδεσης. Δοκίμασε ξανά.';
+  return 'Η αποστολή απέτυχε. Δοκίμασε ξανά.';
+}
+function stopMessages(){
+  stopPresence();
+  if(unsubConvs){ unsubConvs(); unsubConvs = null; }
+  if(unsubChat){ unsubChat(); unsubChat = null; }
+  window.wixxoConvs = []; window.wixxoChatMsgs = []; window.wixxoChatWith = null; window.wixxoConvError = '';
+  if(window.wixxoRenderMessages) window.wixxoRenderMessages();
+}
+function startMessages(uid){
+  stopMessages();
+  startPresence(uid);
+  // Only conversations where this user is a member. The rules reject any other query.
+  unsubConvs = onSnapshot(query(collection(db, 'conversations'), where('members', 'array-contains', uid)),
+    async snap => {
+      const rows = await Promise.all(snap.docs.map(async d => {
+        const c = d.data();
+        const otherId = (c.members || []).find(x => x !== uid) || '';
+        watchPresence(otherId);
+        return { id: d.id, otherId, other: await usernameOf(otherId), last: c.lastText || '', at: c.updatedAt ? c.updatedAt.toMillis() : 0 };
+      }));
+      rows.sort((a, b) => b.at - a.at);
+      window.wixxoConvs = rows;
+      window.wixxoConvError = '';
+      if(window.wixxoRenderMessages) window.wixxoRenderMessages();
+    },
+    err => { console.warn('Conversations error:', err.code); window.wixxoConvs = []; window.wixxoConvError = err.code; if(window.wixxoRenderMessages) window.wixxoRenderMessages(); });
+}
+function openChatWith(uid){
+  if(unsubChat){ unsubChat(); unsubChat = null; }
+  window.wixxoChatMsgs = [];
+  window.wixxoChatError = '';
+  window.wixxoChatWith = { uid, name: '' };
+  usernameOf(uid).then(n => { if(window.wixxoChatWith && window.wixxoChatWith.uid === uid){ window.wixxoChatWith.name = n; if(window.wixxoRenderChat) window.wixxoRenderChat(); } });
+  const me = auth.currentUser; if(!me) return;
+  const cid = convIdFor(me.uid, uid);
+  watchPresence(uid);
+  unsubChat = onSnapshot(query(collection(db, 'conversations', cid, 'messages'), orderBy('createdAt', 'asc'), limit(200)),
+    snap => {
+      window.wixxoChatMsgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.wixxoChatError = '';
+      markRead(cid, snap.docs);
+      if(window.wixxoRenderChat) window.wixxoRenderChat();
+    },
+    err => { console.warn('Chat error:', err.code); window.wixxoChatMsgs = []; window.wixxoChatError = err.code; if(window.wixxoRenderChat) window.wixxoRenderChat(); });
+  if(window.wixxoRenderChat) window.wixxoRenderChat();
+}
+window.wixxoOpenChat = openChatWith;
+window.wixxoSendMessage = async (targetUid, text) => {
+  const me = auth.currentUser;
+  if(!me) return window.toast('Συνδέσου για να στέλνεις μηνύματα');
+  if(targetUid === me.uid) return window.toast('Δεν μπορείς να στείλεις μήνυμα στον εαυτό σου');
+  const cid = convIdFor(me.uid, targetUid);
+  const body = text.slice(0, 1000);
+  try{
+    const now = serverTimestamp();
+    // Same id and same members every time, so the conversation is created once
+    await setDoc(doc(db, 'conversations', cid), { members: [me.uid, targetUid].sort(), updatedAt: now, lastText: body.slice(0, 100), lastSenderId: me.uid }, { merge: true });
+    await addDoc(collection(db, 'conversations', cid, 'messages'), {
+      senderId: me.uid,
+      senderName: (await usernameOf(me.uid)).slice(0, 60),
+      text: body,
+      createdAt: serverTimestamp()
+    });
+    notifyUser(targetUid, 'message', cid, body);
+    const ta = document.getElementById('msgText'); if(ta) ta.value = '';
+  }catch(e){ window.toast(msgErr(e)); }
+};
+
+// ---- Online notifications: users/{uid}/notifications (only the owner can read) ----
+let unsubNotifs = null;
+window.wixxoNotifs = [];
+window.wixxoNotifError = '';
+function notifErr(e){
+  console.warn('Notification error:', e.code || e.message);
+  if(e.code === 'permission-denied') return 'Δεν έχεις άδεια για αυτή την ενέργεια. Οι κανόνες Firestore χρειάζονται έλεγχο.';
+  if(e.code === 'unavailable' || e.code === 'auth/network-request-failed') return 'Πρόβλημα σύνδεσης. Δοκίμασε ξανά.';
+  return 'Η ενέργεια απέτυχε. Δοκίμασε ξανά.';
+}
+function stopNotifications(){
+  stopNotifPrefs();
+  if(unsubNotifs){ unsubNotifs(); unsubNotifs = null; }
+  window.wixxoNotifs = [];
+  window.wixxoNotifError = '';
+  if(window.wixxoRenderNotifs) window.wixxoRenderNotifs();
+}
+function startNotifications(uid){
+  stopNotifications();
+  startNotifPrefs(uid);
+  unsubNotifs = onSnapshot(query(collection(db, 'users', uid, 'notifications'), orderBy('createdAt', 'desc'), limit(100)),
+    snap => {
+      window.wixxoNotifs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.wixxoNotifError = '';
+      if(window.wixxoRenderNotifs) window.wixxoRenderNotifs();
+    },
+    err => {
+      console.warn('Notifications listener:', err.code);
+      window.wixxoNotifs = [];
+      window.wixxoNotifError = err.code || 'error';
+      if(window.wixxoRenderNotifs) window.wixxoRenderNotifs();
+    });
+}
+// ---- Notification preferences: users/{uid}/settings/notifications ----
+// The owner writes it. Signed-in users may read the booleans, so the sender can respect them.
+// Firestore rules also refuse notifications the recipient has turned off.
+const NOTIF_KEYS = ['enabled', 'likes', 'comments', 'follows', 'messages'];
+const NOTIF_TYPE_KEY = { like: 'likes', comment: 'comments', follow: 'follows', message: 'messages' };
+const NOTIF_DEFAULT = { enabled: true, likes: true, comments: true, follows: true, messages: true };
+window.wixxoNotifPrefs = { ...NOTIF_DEFAULT };
+let unsubPrefs = null;
+const prefCache = new Map(); // recipient uid -> { prefs, t }
+function prefErr(e){
+  console.warn('Preferences error:', e.code || e.message);
+  if(e.code === 'permission-denied') return 'Οι ρυθμίσεις δεν αποθηκεύτηκαν. Οι κανόνες Firestore χρειάζονται έλεγχο.';
+  if(e.code === 'unavailable' || e.code === 'auth/network-request-failed') return 'Πρόβλημα σύνδεσης. Δοκίμασε ξανά.';
+  return 'Η αποθήκευση των ρυθμίσεων απέτυχε. Δοκίμασε ξανά.';
+}
+function notifPrefsFrom(d){
+  const p = { ...NOTIF_DEFAULT };
+  NOTIF_KEYS.forEach(k => { if(d && typeof d[k] === 'boolean') p[k] = d[k]; });
+  return p;
+}
+function notifWanted(type, prefs = window.wixxoNotifPrefs){
+  if(!prefs || prefs.enabled === false) return false;
+  const k = NOTIF_TYPE_KEY[type];
+  return k ? prefs[k] !== false : true;
+}
+window.wixxoNotifWanted = type => notifWanted(type);
+function renderNotifPrefs(){
+  const msg = document.getElementById('npMsg');
+  const on = window.wixxoNotifPrefs.enabled !== false;
+  NOTIF_KEYS.forEach(k => { const el = document.getElementById('np_' + k); if(el) el.checked = !!window.wixxoNotifPrefs[k]; });
+  ['likes', 'comments', 'follows', 'messages'].forEach(k => { const el = document.getElementById('np_' + k); if(el) el.disabled = !on; });
+  if(msg && !window.wixxoUid) msg.textContent = 'Συνδέσου για να αλλάξεις τις ρυθμίσεις ειδοποιήσεων.';
+}
+function stopNotifPrefs(){
+  if(unsubPrefs){ unsubPrefs(); unsubPrefs = null; }
+  window.wixxoNotifPrefs = { ...NOTIF_DEFAULT };
+  prefCache.clear();
+  renderNotifPrefs();
+}
+function startNotifPrefs(uid){
+  stopNotifPrefs();
+  unsubPrefs = onSnapshot(doc(db, 'users', uid, 'settings', 'notifications'),
+    snap => {
+      window.wixxoNotifPrefs = notifPrefsFrom(snap.exists() ? snap.data() : null);
+      const msg = document.getElementById('npMsg'); if(msg) msg.textContent = '';
+      renderNotifPrefs();
+      if(window.wixxoRenderNotifs) window.wixxoRenderNotifs();
+    },
+    err => {
+      console.warn('Preferences listener:', err.code || err.message);
+      const msg = document.getElementById('npMsg'); if(msg) msg.textContent = prefErr(err);
+    });
+}
+// Saves all five values at once (the rules require the full set)
+window.setNotifPref = async (key, val) => {
+  const u = auth.currentUser;
+  if(!u || !NOTIF_KEYS.includes(key)) return;
+  const next = { ...window.wixxoNotifPrefs, [key]: !!val };
+  const msg = document.getElementById('npMsg');
+  try{
+    await setDoc(doc(db, 'users', u.uid, 'settings', 'notifications'), { ...next, updatedAt: serverTimestamp() });
+    window.wixxoNotifPrefs = next;
+    if(msg) msg.textContent = 'Οι ρυθμίσεις αποθηκεύτηκαν.';
+    renderNotifPrefs();
+    if(window.wixxoRenderNotifs) window.wixxoRenderNotifs();
+  }catch(e){
+    if(msg) msg.textContent = prefErr(e);
+    renderNotifPrefs(); // show the saved state again
+  }
+};
+// Reads the recipient's switches (cached for 60 s). If the read fails, the rules still refuse what is off.
+async function recipientPrefs(uid){
+  const hit = prefCache.get(uid);
+  if(hit && Date.now() - hit.t < 60000) return hit.prefs;
+  try{
+    const s = await getDoc(doc(db, 'users', uid, 'settings', 'notifications'));
+    const prefs = notifPrefsFrom(s.exists() ? s.data() : null);
+    prefCache.set(uid, { prefs, t: Date.now() });
+    return prefs;
+  }catch(e){ console.warn('Preferences lookup:', e.code || e.message); return null; }
+}
+
+// Writes one notification for the recipient. A failure never blocks the action that caused it.
+async function notifyUser(targetUid, type, postId, text){
+  const me = auth.currentUser;
+  if(!me || !targetUid || targetUid === me.uid) return;
+  // Respect the recipient's switches (the rules check the same thing on the server)
+  const prefs = await recipientPrefs(targetUid);
+  if(prefs && !notifWanted(type, prefs)) return;
+  try{
+    await addDoc(collection(db, 'users', targetUid, 'notifications'), {
+      type,
+      actorId: me.uid,
+      actorName: (await usernameOf(me.uid)).slice(0, 60),
+      postId: (postId || '').slice(0, 200),
+      text: (text || '').slice(0, 200),
+      read: false,
+      createdAt: serverTimestamp()
+    });
+  }catch(e){ console.warn('Notify failed:', e.code || e.message); }
+}
+// Notifies the author of a post (for likes and comments)
+async function notifyPostAuthor(postId, type, text){
+  try{
+    const s = await getDoc(doc(db, 'posts', postId));
+    if(s.exists()) await notifyUser(s.data().authorId, type, postId, text);
+  }catch(e){ console.warn('Notify lookup failed:', e.code || e.message); }
+}
+window.wixxoMarkRead = async id => {
+  const u = auth.currentUser; if(!u) return;
+  try{ await updateDoc(doc(db, 'users', u.uid, 'notifications', id), { read: true }); }
+  catch(e){ window.toast(notifErr(e)); }
+};
+window.wixxoMarkAllRead = async () => {
+  const u = auth.currentUser; if(!u) return;
+  const unread = (window.wixxoNotifs || []).filter(n => !n.read);
+  if(!unread.length) return window.toast('Δεν υπάρχουν νέες ειδοποιήσεις');
+  try{
+    const batch = writeBatch(db);
+    unread.slice(0, 450).forEach(n => batch.update(doc(db, 'users', u.uid, 'notifications', n.id), { read: true }));
+    await batch.commit();
+    window.toast('Οι ειδοποιήσεις σημειώθηκαν ως διαβασμένες');
+  }catch(e){ window.toast(notifErr(e)); }
+};
+
+// ---- Online stories: stories/{id} in Firestore. Visible to the author and to followed users.
+// Each story has expiresAt = creation + 24 h. Expired stories are hidden on the page, and the owner's are deleted.
+const STORY_MS = 24 * 60 * 60 * 1000;
+let unsubStories = null, storyKey = '';
+window.wixxoStories = [];
+window.wixxoStoryError = '';
+function storyErr(e){
+  console.warn('Story error:', e.code || e.message);
+  if(e.code === 'permission-denied') return 'Η ενέργεια στα Stories απορρίφθηκε. Συνδέσου ξανά και δοκίμασε.';
+  if(e.code === 'storage/unauthorized') return 'Δεν επιτρέπεται το ανέβασμα της εικόνας.';
+  if(e.code === 'storage/quota-exceeded') return 'Ο χώρος αποθήκευσης εικόνων είναι γεμάτος.';
+  if(e.code === 'unavailable' || e.code === 'auth/network-request-failed') return 'Πρόβλημα σύνδεσης. Δοκίμασε ξανά.';
+  return 'Το story δεν δημοσιεύτηκε. Δοκίμασε ξανά.';
+}
+const storyMs = s => (s.expiresAt && s.expiresAt.toMillis) ? s.expiresAt.toMillis() : 0;
+const storyCreatedMs = s => (s.createdAt && s.createdAt.toMillis) ? s.createdAt.toMillis() : Date.now();
+function storyExpired(s, now = Date.now()){ return storyMs(s) <= now; }
+async function deleteStoryDoc(s){
+  await deleteDoc(doc(db, 'stories', s.id));
+  if(s.imagePath){ try{ await deleteObject(sRef(storage, s.imagePath)); }catch(e){ console.warn('Story image delete:', e.code || e.message); } }
+}
+function stopStories(){
+  if(unsubStories){ unsubStories(); unsubStories = null; }
+  storyKey = '';
+  window.wixxoStories = [];
+  window.wixxoStoryError = '';
+  if(window.wixxoRenderStories) window.wixxoRenderStories();
+}
+// Authors shown: me and the users I follow. A Firestore 'in' query takes at most 30 values.
+function restartStories(){
+  const u = auth.currentUser;
+  if(!u) return stopStories();
+  const ids = [u.uid, ...Array.from(window.wixxoFollowSet || [])].filter((v, i, a) => a.indexOf(v) === i).slice(0, 30).sort();
+  const key = ids.join(',');
+  if(unsubStories && key === storyKey) return;
+  if(unsubStories) unsubStories();
+  storyKey = key;
+  unsubStories = onSnapshot(query(collection(db, 'stories'), where('authorId', 'in', ids)),
+    snap => {
+      const now = Date.now();
+      const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      // Remove my own expired stories from the database (the rules allow the owner to delete)
+      all.filter(s => s.authorId === u.uid && storyExpired(s, now)).forEach(s => deleteStoryDoc(s).catch(e => console.warn('Story cleanup:', e.code || e.message)));
+      window.wixxoStories = all.filter(s => !storyExpired(s, now)).sort((a, b) => storyCreatedMs(b) - storyCreatedMs(a));
+      window.wixxoStoryError = '';
+      if(window.wixxoRenderStories) window.wixxoRenderStories();
+    },
+    err => {
+      console.warn('Stories listener:', err.code);
+      window.wixxoStories = [];
+      window.wixxoStoryError = err.code || 'error';
+      if(window.wixxoRenderStories) window.wixxoRenderStories();
+    });
+}
+window.wixxoRestartStories = restartStories;
+// Hide stories as they expire, even when no new snapshot arrives
+setInterval(() => {
+  if(!window.wixxoStories || !window.wixxoStories.length) return;
+  const now = Date.now();
+  const live = window.wixxoStories.filter(s => !storyExpired(s, now));
+  if(live.length !== window.wixxoStories.length){ window.wixxoStories = live; if(window.wixxoRenderStories) window.wixxoRenderStories(); }
+}, 30000);
+window.wixxoPublishStory = async (text, file) => {
+  const u = auth.currentUser;
+  if(!u) throw new Error('Συνδέσου για να δημοσιεύσεις story.');
+  let imagePath = '';
+  try{
+    let imageUrl = '';
+    if(file){
+      const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-60) || 'image';
+      imagePath = `stories/${u.uid}/${Date.now()}_${safe}`;
+      const r = sRef(storage, imagePath);
+      await uploadBytes(r, file, { contentType: file.type });
+      imageUrl = await getDownloadURL(r);
+    }
+    const data = {
+      authorId: u.uid,
+      authorName: (await usernameOf(u.uid)).slice(0, 60),
+      visibility: await currentVisibilityOf(u.uid),
+      text: (text || '').slice(0, 200),
+      createdAt: serverTimestamp(),
+      expiresAt: Timestamp.fromMillis(Date.now() + STORY_MS)
+    };
+    // Image fields only when there is an image
+    if(imageUrl){ data.imageUrl = imageUrl; data.imagePath = imagePath; }
+    await addDoc(collection(db, 'stories'), data);
+  }catch(e){
+    // Do not leave an orphan image behind when the story itself failed
+    if(imagePath){ try{ await deleteObject(sRef(storage, imagePath)); }catch(_){} }
+    throw new Error(storyErr(e));
+  }
+};
+window.wixxoDeleteStory = async id => {
+  const u = auth.currentUser; if(!u) return;
+  const s = (window.wixxoStories || []).find(x => x.id === id);
+  if(!s || s.authorId !== u.uid) return window.toast('Μπορείς να διαγράψεις μόνο τα δικά σου stories');
+  try{
+    await deleteStoryDoc(s);
+    window.toast('Το story διαγράφηκε');
+    if(window.wixxoCloseStory) window.wixxoCloseStory();
+  }catch(e){ window.toast(storyErr(e)); }
+};
+
+// ---- Online Reels: reels/{id} holds the metadata, the video is in Storage, likes and comments are sub-collections ----
+const REEL_MAX_BYTES = 30 * 1024 * 1024;
+let unsubReelList = null, reelObserver = null;
+const reelStats = new Map();   // reelId -> { likes, liked, comments, commentError, unsubLikes, unsubComments }
+const reelDrafts = {};
+window.wixxoReels = [];
+window.wixxoReelError = '';
+function escR(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function reelTime(t){ return (t && t.toDate) ? t.toDate().toLocaleString('el-GR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'τώρα'; }
+function reelErr(e){
+  console.warn('Reel error:', e.code || e.message);
+  if(e.code === 'permission-denied') return 'Η ενέργεια στα Reels απορρίφθηκε. Συνδέσου ξανά και δοκίμασε.';
+  if(e.code === 'storage/unauthorized') return 'Δεν επιτρέπεται το ανέβασμα του βίντεο.';
+  if(e.code === 'storage/quota-exceeded') return 'Ο χώρος αποθήκευσης βίντεο είναι γεμάτος.';
+  if(e.code === 'unavailable' || e.code === 'auth/network-request-failed') return 'Πρόβλημα σύνδεσης. Δοκίμασε ξανά.';
+  return 'Η ενέργεια στο Reel δεν ολοκληρώθηκε. Δοκίμασε ξανά.';
+}
+function reelStat(id){
+  if(!reelStats.has(id)) reelStats.set(id, { likes: 0, liked: false, comments: [], commentError: '', unsubLikes: null, unsubComments: null });
+  return reelStats.get(id);
+}
+function slideOf(id){ return document.querySelector(`#onlineReelFeed .reelSlide[data-id="${CSS.escape(id)}"]`); }
+function listenReel(id){
+  const st = reelStat(id);
+  if(!st.unsubLikes){
+    st.unsubLikes = onSnapshot(collection(db, 'reels', id, 'likes'),
+      snap => {
+        const uid = auth.currentUser ? auth.currentUser.uid : '';
+        st.likes = snap.size; st.liked = !!uid && snap.docs.some(d => d.id === uid);
+        paintReelStats(id);
+      },
+      err => console.warn('Reel likes:', err.code));
+  }
+  if(!st.unsubComments){
+    st.unsubComments = onSnapshot(query(collection(db, 'reels', id, 'comments'), orderBy('createdAt', 'asc'), limit(200)),
+      snap => { st.comments = snap.docs.map(d => ({ id: d.id, ...d.data() })); st.commentError = ''; paintReelComments(id); },
+      err => { console.warn('Reel comments:', err.code); st.commentError = err.code || 'error'; paintReelComments(id); });
+  }
+}
+function dropReelListeners(st){
+  if(st.unsubLikes) st.unsubLikes();
+  if(st.unsubComments) st.unsubComments();
+}
+function stopReels(){
+  if(unsubReelList){ unsubReelList(); unsubReelList = null; }
+  reelStats.forEach(dropReelListeners);
+  reelStats.clear();
+  window.wixxoReels = [];
+  window.wixxoReelError = '';
+  renderReelFeed();
+}
+function startReels(){
+  stopReels();
+  unsubReelList = onSnapshot(query(collection(db, 'reels'), orderBy('createdAt', 'desc'), limit(30)),
+    snap => {
+      window.wixxoReels = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.wixxoReelError = '';
+      // Drop listeners of reels that are gone, start listeners for new ones
+      const keep = new Set(window.wixxoReels.map(r => r.id));
+      reelStats.forEach((st, id) => { if(!keep.has(id)){ dropReelListeners(st); reelStats.delete(id); } });
+      window.wixxoReels.forEach(r => listenReel(r.id));
+      renderReelFeed();
+    },
+    err => {
+      console.warn('Reels listener:', err.code);
+      window.wixxoReels = [];
+      window.wixxoReelError = err.code || 'error';
+      renderReelFeed();
+    });
+}
+function reelSlideHTML(r){
+  const mine = !!auth.currentUser && r.authorId === auth.currentUser.uid;
+  const name = escR(r.authorName || 'Χρήστης');
+  return `<div class="reelSlide" data-id="${escR(r.id)}" data-author="${escR(r.authorId)}">` +
+    `<video class="reelVid" src="${escR(r.videoUrl || '')}" loop muted playsinline preload="metadata"></video>` +
+    `<div class="reelPlay hidden">▶</div>` +
+    `<div class="reelBadge"><span class="reelAv">${escR((r.authorName || '?').slice(0, 1).toUpperCase())}</span><b>${name}</b>` +
+      (mine ? '<span class="small">· Εσύ</span>' : '<button data-act="follow" class="reelFollow">Ακολούθησε</button>') + `</div>` +
+    (r.caption ? `<div class="reelCap">${escR(r.caption)}</div>` : '') +
+    `<div class="reelTime small">${escR(reelTime(r.createdAt))}</div>` +
+    `<div class="reelSide">` +
+      `<button data-act="like" class="reelBtn"><span class="reelIc">♡</span><span class="reelN">0</span></button>` +
+      `<button data-act="comments" class="reelBtn"><span class="reelIc">💬</span><span class="reelN">0</span></button>` +
+      `<button data-act="mute" class="reelBtn"><span class="reelIc">🔇</span></button>` +
+    `</div>` +
+    `<div class="reelCom hidden"><div class="reelComList"></div>` +
+      `<div class="reelComForm"><input class="reelComIn" maxlength="500" placeholder="Γράψε σχόλιο"><button data-act="send">Αποστολή</button></div></div>` +
+    `</div>`;
+}
+function paintReelStats(id){
+  const slide = slideOf(id); if(!slide) return;
+  const st = reelStat(id);
+  const like = slide.querySelector('[data-act="like"] .reelIc'); if(like) like.textContent = st.liked ? '♥' : '♡';
+  const ln = slide.querySelector('[data-act="like"] .reelN'); if(ln) ln.textContent = st.likes;
+  paintReelFollow(slide);
+}
+function paintReelComments(id){
+  const slide = slideOf(id); if(!slide) return;
+  const st = reelStat(id);
+  const uid = auth.currentUser ? auth.currentUser.uid : '';
+  const cn = slide.querySelector('[data-act="comments"] .reelN'); if(cn) cn.textContent = st.comments.length;
+  const list = slide.querySelector('.reelComList'); if(!list) return;
+  list.innerHTML = st.commentError
+    ? `<p class="small">Τα σχόλια δεν φορτώθηκαν (${escR(st.commentError)}).</p>`
+    : (st.comments.map(c => `<div class="reelComItem"><b>${escR(c.authorName || 'Χρήστης')}</b> ${escR(c.text)}` +
+        (c.authorId === uid ? ` <button data-act="delc" data-cid="${escR(c.id)}" class="reelDel">Διαγραφή</button>` : '') + `</div>`).join('') || '<p class="small">Δεν υπάρχουν σχόλια ακόμη.</p>');
+}
+function paintReelFollow(slide){
+  const b = slide.querySelector('.reelFollow'); if(!b) return;
+  const on = !!window.wixxoFollowSet && window.wixxoFollowSet.has(slide.dataset.author);
+  b.textContent = on ? 'Ακολουθείς' : 'Ακολούθησε';
+}
+window.wixxoRefreshReelFollow = () => document.querySelectorAll('#onlineReelFeed .reelSlide').forEach(paintReelFollow);
+function observeReelVideos(feed){
+  if(reelObserver) reelObserver.disconnect();
+  if(!('IntersectionObserver' in window)) return;
+  // Plays the video that is mostly on screen, pauses the others
+  reelObserver = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      const v = en.target.querySelector('video'); if(!v) return;
+      if(en.isIntersecting && en.intersectionRatio >= 0.6) v.play().catch(() => {});
+      else v.pause();
+    });
+  }, { root: feed, threshold: [0, 0.6] });
+  feed.querySelectorAll('.reelSlide').forEach(s => reelObserver.observe(s));
+}
+function renderReelFeed(){
+  const feed = document.getElementById('onlineReelFeed'); if(!feed) return;
+  const hint = document.getElementById('reelAuth');
+  const uid = auth.currentUser ? auth.currentUser.uid : '';
+  if(hint) hint.textContent = uid ? 'Σύρε προς τα πάνω για το επόμενο Reel. Πάτα το βίντεο για παύση ή αναπαραγωγή.' : '';
+  if(!uid){ feed.innerHTML = '<p class="small reelMsg">Συνδέσου για να δεις και να ανεβάσεις Reels.</p>'; return; }
+  if(window.wixxoReelError){ feed.innerHTML = `<p class="small reelMsg">Τα Reels δεν φορτώθηκαν (${escR(window.wixxoReelError)}). Έλεγξε τους κανόνες Firestore.</p>`; return; }
+  const list = window.wixxoReels;
+  if(!list.length){ feed.innerHTML = '<p class="small reelMsg">Δεν υπάρχουν Reels ακόμη. Ανέβασε το πρώτο!</p>'; return; }
+  feed.innerHTML = list.map(reelSlideHTML).join('');
+  list.forEach(r => {
+    paintReelStats(r.id); paintReelComments(r.id);
+    const ta = slideOf(r.id); const d = reelDrafts[r.id];
+    if(ta && d) ta.querySelector('.reelComIn').value = d;
+  });
+  observeReelVideos(feed);
+}
+function notifyReelAuthor(id, type, text){
+  const r = window.wixxoReels.find(x => x.id === id);
+  if(r) notifyUser(r.authorId, type, 'reel:' + id, text);
+}
+async function reelToggleLike(id){
+  const u = auth.currentUser; if(!u) return window.toast('Συνδέσου για να κάνεις like');
+  const ref = doc(db, 'reels', id, 'likes', u.uid);
+  try{
+    const s = await getDoc(ref);
+    if(s.exists()) await deleteDoc(ref);
+    else { await setDoc(ref, { createdAt: serverTimestamp() }); notifyReelAuthor(id, 'like', ''); }
+  }catch(e){ window.toast(reelErr(e)); }
+}
+async function reelSendComment(id, slide){
+  const u = auth.currentUser; if(!u) return window.toast('Συνδέσου για να σχολιάσεις');
+  const input = slide.querySelector('.reelComIn');
+  const text = input.value.trim();
+  if(!text) return window.toast('Γράψε ένα σχόλιο');
+  if(text.length > 500) return window.toast('Το σχόλιο είναι πολύ μεγάλο (έως 500 χαρακτήρες)');
+  try{
+    await addDoc(collection(db, 'reels', id, 'comments'), {
+      authorId: u.uid,
+      authorName: (await usernameOf(u.uid)).slice(0, 60),
+      text,
+      createdAt: serverTimestamp()
+    });
+    input.value = ''; reelDrafts[id] = '';
+    notifyReelAuthor(id, 'comment', text);
+  }catch(e){ window.toast(reelErr(e)); }
+}
+async function reelDeleteComment(id, cid){
+  try{ await deleteDoc(doc(db, 'reels', id, 'comments', cid)); }
+  catch(e){ window.toast(reelErr(e)); }
+}
+// Click, input and media events for the whole feed (one set of listeners)
+const reelFeedEl = document.getElementById('onlineReelFeed');
+if(reelFeedEl){
+  reelFeedEl.addEventListener('click', e => {
+    const video = e.target.closest('video');
+    if(video){ if(video.paused) video.play().catch(() => {}); else video.pause(); return; }
+    const btn = e.target.closest('[data-act]'); if(!btn) return;
+    const slide = btn.closest('.reelSlide'); if(!slide) return;
+    const id = slide.dataset.id, act = btn.dataset.act;
+    if(act === 'like') return reelToggleLike(id);
+    if(act === 'comments') return slide.querySelector('.reelCom').classList.toggle('hidden');
+    if(act === 'mute'){
+      const v = slide.querySelector('video'); v.muted = !v.muted;
+      btn.querySelector('.reelIc').textContent = v.muted ? '🔇' : '🔊';
+      return;
+    }
+    if(act === 'send') return reelSendComment(id, slide);
+    if(act === 'delc') return reelDeleteComment(id, btn.dataset.cid);
+    if(act === 'follow') return window.onlineToggleFollow && window.onlineToggleFollow(slide.dataset.author);
+  });
+  reelFeedEl.addEventListener('input', e => {
+    if(e.target.classList.contains('reelComIn')) reelDrafts[e.target.closest('.reelSlide').dataset.id] = e.target.value;
+  });
+  reelFeedEl.addEventListener('play', e => { const p = e.target.closest('.reelSlide')?.querySelector('.reelPlay'); if(p) p.classList.add('hidden'); }, true);
+  reelFeedEl.addEventListener('pause', e => { const p = e.target.closest('.reelSlide')?.querySelector('.reelPlay'); if(p) p.classList.remove('hidden'); }, true);
+}
+// Upload: the video goes to Storage (reels/{uid}/), then the metadata goes to Firestore
+window.wixxoUploadReel = async () => {
+  const u = auth.currentUser;
+  const btn = document.getElementById('reelUploadBtn'), prog = document.getElementById('reelProgress');
+  const file = document.getElementById('onlineReelFile').files[0];
+  const caption = document.getElementById('onlineReelCaption').value.trim().slice(0, 200);
+  if(!u) return window.toast('Συνδέσου για να ανεβάσεις Reel');
+  if(!file) return window.toast('Διάλεξε βίντεο');
+  if(!file.type.startsWith('video/')) return window.toast('Μόνο βίντεο μπορείς να ανεβάσεις');
+  if(file.size > REEL_MAX_BYTES) return window.toast('Το βίντεο είναι πολύ μεγάλο (έως 30 MB)');
+  btn.disabled = true; prog.textContent = 'Ανέβασμα...';
+  let videoPath = '';
+  try{
+    const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-60) || 'video';
+    videoPath = `reels/${u.uid}/${Date.now()}_${safe}`;
+    const r = sRef(storage, videoPath);
+    await uploadBytes(r, file, { contentType: file.type });
+    const videoUrl = await getDownloadURL(r);
+    await addDoc(collection(db, 'reels'), {
+      authorId: u.uid,
+      authorName: (await usernameOf(u.uid)).slice(0, 60),
+      caption,
+      videoUrl,
+      videoPath,
+      createdAt: serverTimestamp()
+    });
+    document.getElementById('onlineReelFile').value = '';
+    document.getElementById('onlineReelCaption').value = '';
+    window.toast('Το Reel δημοσιεύτηκε!');
+  }catch(e){
+    // Do not leave an orphan video when the metadata was not saved
+    if(videoPath){ try{ await deleteObject(sRef(storage, videoPath)); }catch(_){} }
+    window.toast(reelErr(e));
+  }finally{ btn.disabled = false; prog.textContent = ''; }
+};
+
+// ---- Online Explore: search (users, display names, posts, hashtags), suggestions, trends, popular posts, profiles ----
+// All reads are for signed-in users only (see firestore.rules). Nothing is stored in localStorage.
+let exploreRecent = [], exploreUsers = [], exploreTag = '', exploreTagPosts = null, exploreProfileUid = '', exploreFocusPost = '';
+let exSearchSeq = 0, exSearchTimer = null, exLikeCache = {};
+function exploreErr(e){
+  console.warn('Explore error:', e.code || e.message);
+  if(e.code === 'permission-denied') return 'Η αναζήτηση απορρίφθηκε από τους κανόνες ασφαλείας. Συνδέσου ξανά.';
+  if(e.code === 'failed-precondition') return 'Η αναζήτηση χρειάζεται ρύθμιση ευρετηρίου στο Firestore.';
+  if(e.code === 'unavailable' || e.code === 'auth/network-request-failed') return 'Πρόβλημα σύνδεσης. Δοκίμασε ξανά.';
+  return 'Η αναζήτηση δεν ολοκληρώθηκε. Δοκίμασε ξανά.';
+}
+function exSetMsg(t){ const m = document.getElementById('exploreMsg'); if(m) m.textContent = t || ''; }
+function exMs(t){ return (t && t.toMillis) ? t.toMillis() : Date.now(); }
+function exNorm(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function exTags(text){ return [...new Set((String(text || '').match(/#[\p{L}\p{N}_]{2,30}/gu) || []).map(t => exNorm(t.slice(1))))]; }
+function exPostTags(p){ return Array.isArray(p.hashtags) ? p.hashtags : exTags(p.text); }
+// Hidden posts (unless admin), posts of blocked users, and posts of private accounts the viewer does not follow
+function exVisible(p){
+  if(p.hidden === true && !window.wixxoIsAdmin) return false;
+  const pv = window.wixxoPrivacy || {};
+  if(pv.blocked && pv.blocked.has(p.authorId)) return false;
+  return canSeePost(p.authorId);
+}
+// One row for a user: open the profile, and follow / unfollow
+function userRowHTML(uid, name){
+  const me = auth.currentUser ? auth.currentUser.uid : '';
+  const follows = !!window.wixxoFollowSet && window.wixxoFollowSet.has(uid);
+  const right = uid === me ? '<span class="small">Εσύ</span>'
+    : `<button data-follow="${escR(uid)}">${follows ? 'Ακολουθείς' : '＋ Follow'}</button>`;
+  return `<div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:8px">` +
+    `<button data-open-user="${escR(uid)}">${escR(name || 'Χρήστης')}</button>${right}</div>`;
+}
+// One post row: opens the author's profile with this post highlighted
+function exPostRowHTML(p, note){
+  const snip = (p.text || '').slice(0, 160);
+  return `<div class="panel"><button data-open-post="${escR(p.id)}" data-author="${escR(p.authorId)}" style="width:100%;text-align:left">` +
+    `<b>${escR(p.authorName || 'Χρήστης')}</b></button>` +
+    (p.imageUrl ? `<img src="${escR(p.imageUrl)}" loading="lazy" alt="" style="width:100%;border-radius:12px;margin-top:6px">` : '') +
+    (snip ? `<p>${escR(snip)}</p>` : '') +
+    (note ? `<p class="small">${escR(note)}</p>` : '') + `</div>`;
+}
+function exTagCounts(){
+  const count = new Map();
+  exploreRecent.filter(exVisible).forEach(p => exPostTags(p).forEach(t => count.set(t, (count.get(t) || 0) + 1)));
+  return count;
+}
+// Suggestions while typing: loaded usernames and trending hashtags (no extra reads)
+function exSuggestions(term){
+  const box = document.getElementById('exploreSuggestBox'); if(!box) return;
+  const me = auth.currentUser, t = exNorm(term).trim();
+  if(!me || !t){ box.innerHTML = ''; return; }
+  const isTag = t.startsWith('#'), key = isTag ? t.slice(1) : t;
+  const pv = window.wixxoPrivacy || {}, blocked = pv.blocked || new Set();
+  const tags = !key ? [] : [...exTagCounts()].filter(([k]) => k.startsWith(key)).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const users = isTag ? [] : exploreUsers.filter(u => u.uid !== me.uid && !blocked.has(u.uid) && exNorm(u.name).startsWith(key)).slice(0, 4);
+  const html = [
+    ...users.map(u => `<button data-sugg-user="${escR(u.uid)}">@${escR(u.name)}</button>`),
+    ...tags.map(([k]) => `<button data-sugg-tag="${escR(k)}">#${escR(k)}</button>`)
+  ].join(' ');
+  box.innerHTML = html ? `<div class="actions" style="margin:6px 0">${html}</div>` : '';
+}
+// Search as the user types (waits 300 ms after the last key)
+window.wixxoSearchUsers = () => {
+  const term = document.getElementById('exploreUser').value.trim();
+  exSuggestions(term);
+  clearTimeout(exSearchTimer);
+  exSearchTimer = setTimeout(() => runExploreSearch(term), 300);
+};
+async function runExploreSearch(term){
+  const box = document.getElementById('exploreUserResults'); if(!box) return;
+  const seq = ++exSearchSeq;
+  if(!auth.currentUser){ box.innerHTML = '<p class="small">Συνδέσου για να αναζητήσεις χρήστες και αναρτήσεις.</p>'; return; }
+  if(term.length < 2){ box.innerHTML = '<p class="small">Γράψε τουλάχιστον 2 χαρακτήρες.</p>'; return; }
+  box.innerHTML = '<p class="small">Αναζήτηση...</p>';
+  try{
+    const r = await window.wixxoExploreSearch(term);
+    await window.wixxoLoadPrivateFlags(r.posts.map(p => p.authorId));
+    if(seq !== exSearchSeq) return;
+    const pv = window.wixxoPrivacy || {}, blocked = pv.blocked || new Set();
+    const n = exNorm(term), tagMode = n.startsWith('#');
+    const ids = new Set(r.posts.map(p => p.id));
+    const local = exploreRecent.filter(p => !ids.has(p.id) && (tagMode ? exPostTags(p).includes(n.slice(1).trim()) : exNorm(p.text).includes(n)));
+    const posts = [...r.posts, ...local].filter(exVisible).filter(p => !blocked.has(p.authorId));
+    const users = r.users.filter(u => !blocked.has(u.uid));
+    let html = '';
+    if(!tagMode && users.length) html += '<h4>Χρήστες</h4>' + users.map(u => userRowHTML(u.uid, u.name)).join('');
+    if(posts.length) html += `<h4>${tagMode ? 'Αναρτήσεις με ' + escR(term) : 'Αναρτήσεις'}</h4>` + posts.slice(0, 30).map(p => exPostRowHTML(p)).join('');
+    box.innerHTML = html || '<p class="small">Δεν βρέθηκαν αποτελέσματα.</p>';
+  }catch(e){ if(seq === exSearchSeq) box.innerHTML = `<p class="small">${escR(exploreErr(e))}</p>`; }
+}
+function renderTrends(){
+  const box = document.getElementById('exploreTrends'); if(!box) return;
+  const top = [...exTagCounts()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  box.innerHTML = top.map(([t, n]) => `<button data-tag="${escR(t)}">#${escR(t)} (${n})</button>`).join(' ') ||
+    '<p class="small">Δεν υπάρχουν hashtag ακόμη. Γράψε π.χ. #wixxo σε μια ανάρτηση.</p>';
+}
+// Posts for one hashtag: recent loaded posts plus the server results for that hashtag
+async function pickTag(t){
+  exploreTag = t; exploreTagPosts = null; renderDiscover();
+  try{
+    const r = await window.wixxoExploreSearch('#' + t);
+    if(exploreTag !== t) return;
+    await window.wixxoLoadPrivateFlags(r.posts.map(p => p.authorId));
+    exploreTagPosts = r.posts;
+  }catch(e){
+    if(exploreTag === t) exploreTagPosts = [];
+  }
+  renderDiscover();
+}
+function renderDiscover(){
+  const grid = document.getElementById('exploreGrid'), info = document.getElementById('exploreTagInfo');
+  if(!grid) return;
+  if(!auth.currentUser){ grid.innerHTML = ''; if(info) info.textContent = ''; return; }
+  let list = exploreRecent;
+  if(exploreTag){
+    const seen = new Set();
+    list = [...(exploreTagPosts || []), ...exploreRecent.filter(p => exPostTags(p).includes(exploreTag))]
+      .filter(p => { if(seen.has(p.id)) return false; seen.add(p.id); return true; });
+  }
+  list = list.filter(exVisible);
+  if(info) info.innerHTML = exploreTag
+    ? `Αναρτήσεις με #${escR(exploreTag)}${exploreTagPosts ? '' : ' (φόρτωση…)'} · <button data-tag-clear="1">Όλες οι αναρτήσεις</button>` : '';
+  grid.innerHTML = list.slice(0, 24).map(p => exPostRowHTML(p)).join('') || '<p class="small">Δεν υπάρχουν αναρτήσεις αυτή τη στιγμή.</p>';
+}
+// Popular posts: ranked by likes (counted for the 40 most recent posts, cached for 5 minutes)
+async function loadPopular(){
+  const ids = exploreRecent.filter(exVisible).slice(0, 40).map(p => p.id);
+  const now = Date.now();
+  const need = ids.filter(id => !exLikeCache[id] || now - exLikeCache[id].t > 300000);
+  if(need.length){
+    try{
+      const m = await window.wixxoLikeCounts(need);
+      need.forEach(id => { exLikeCache[id] = { n: m[id] || 0, t: now }; });
+    }catch(e){ console.warn('Popular error:', e.code || e.message); }
+  }
+  renderPopular();
+}
+function renderPopular(){
+  const box = document.getElementById('explorePopular'); if(!box) return;
+  if(!auth.currentUser){ box.innerHTML = ''; return; }
+  const list = exploreRecent.filter(exVisible)
+    .map(p => ({ p, n: (exLikeCache[p.id] || {}).n || 0 }))
+    .filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 8);
+  box.innerHTML = list.map(x => exPostRowHTML(x.p, '♥ ' + x.n + (x.n === 1 ? ' like' : ' likes'))).join('') ||
+    '<p class="small">Δεν υπάρχουν δημοφιλείς αναρτήσεις ακόμη.</p>';
+}
+function renderSuggestions(){
+  const box = document.getElementById('exploreSuggest'); if(!box) return;
+  if(!auth.currentUser){ box.innerHTML = ''; return; }
+  const me = auth.currentUser.uid, follows = window.wixxoFollowSet || new Set();
+  const blocked = (window.wixxoPrivacy && window.wixxoPrivacy.blocked) || new Set();
+  const list = exploreUsers.filter(u => u.uid !== me && !follows.has(u.uid) && !blocked.has(u.uid)).slice(0, 8);
+  box.innerHTML = list.map(u => userRowHTML(u.uid, u.name)).join('') || '<p class="small">Δεν υπάρχουν προτάσεις αυτή τη στιγμή.</p>';
+}
+function renderAllExplore(){ renderTrends(); renderDiscover(); renderSuggestions(); renderPopular(); }
+let exLoadedAt = 0, exLoadedFor = '', exLoadingP = null;
+// Reuses the loaded posts and users for 60 s and never starts two loads at once
+function loadExplore(){
+  const uid = auth.currentUser ? auth.currentUser.uid : '';
+  if(uid && uid === exLoadedFor && exploreRecent.length && Date.now() - exLoadedAt < 60000){
+    renderAllExplore(); loadPopular(); return Promise.resolve();
+  }
+  if(exLoadingP) return exLoadingP;
+  exLoadingP = loadExploreNow().finally(() => { exLoadingP = null; exLoadedAt = Date.now(); exLoadedFor = uid; });
+  return exLoadingP;
+}
+async function loadExploreNow(){
+  if(!auth.currentUser){
+    exSetMsg('Συνδέσου για να χρησιμοποιήσεις το Explore.');
+    exploreRecent = []; exploreUsers = [];
+    renderAllExplore();
+    return;
+  }
+  exSetMsg('Φόρτωση...');
+  try{
+    const [postsSnap, usersSnap] = await Promise.all([
+      getDocs(query(collection(db, 'posts'), where('visibility', '==', 'public'), orderBy('createdAt', 'desc'), limit(100))),
+      getDocs(query(collection(db, 'users'), limit(40)))
+    ]);
+    exploreRecent = postsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    exploreUsers = usersSnap.docs.filter(d => d.data().username).map(d => ({ uid: d.id, name: d.data().username }));
+    exSetMsg('');
+    await window.wixxoLoadPrivateFlags(exploreRecent.map(p => p.authorId));
+  }catch(e){
+    exploreRecent = []; exploreUsers = [];
+    exSetMsg(exploreErr(e));
+  }
+  renderAllExplore();
+  loadPopular();
+}
+window.wixxoLoadExplore = loadExplore;
+function startExplore(){ exploreTag = ''; exploreTagPosts = null; loadExplore(); }
+function stopExplore(){
+  exploreRecent = []; exploreUsers = []; exploreTag = ''; exploreTagPosts = null; exploreProfileUid = ''; exploreFocusPost = '';
+  exLikeCache = {};
+  exSetMsg(''); renderAllExplore();
+}
+// Called when the follow list, blocks or privacy change: refresh the buttons without new reads
+window.wixxoRefreshExplore = () => {
+  if(!auth.currentUser) return;
+  renderSuggestions();
+  const prof = document.getElementById('userProfile');
+  if(exploreProfileUid && prof && !prof.classList.contains('hidden')) renderUserProfile();
+  renderTrends(); renderDiscover(); renderPopular();
+};
+window.wixxoBackToExplore = () => {
+  exploreProfileUid = '';
+  page('search', document.querySelector('nav button[onclick*="search"]'));
+};
+window.openUserProfile = async (uid, postId = '') => {
+  if(!auth.currentUser) return window.toast('Συνδέσου για να δεις προφίλ');
+  if(!uid) return;
+  exploreProfileUid = uid; exploreFocusPost = postId || '';
+  page('userProfile', null);
+  document.getElementById('upBody').innerHTML = '<p class="small">Φόρτωση προφίλ...</p>';
+  await renderUserProfile();
+};
+async function renderUserProfile(){
+  const uid = exploreProfileUid, body = document.getElementById('upBody');
+  const me = auth.currentUser;
+  if(!uid || !body || !me) return;
+  const back = '<button onclick="wixxoBackToExplore()">← Πίσω στο Explore</button>';
+  try{
+    const [userSnap, postsSnap, followersCnt, followingCnt] = await Promise.all([
+      getDoc(doc(db, 'users', uid)),
+      getDocs(query(
+  collection(db, 'posts'),
+  where('authorId', '==', uid),
+  ...(uid !== me.uid && !(window.wixxoFollowSet && window.wixxoFollowSet.has(uid))
+    ? [where('visibility', '==', 'public')]
+    : []),
+  limit(50)
+)),
+      getCountFromServer(query(collection(db, 'follows'), where('followingId', '==', uid))),
+      getCountFromServer(query(collection(db, 'follows'), where('followerId', '==', uid)))
+    ]);
+    if(exploreProfileUid !== uid) return; // the user opened another profile while this one loaded
+    const ud = userSnap.exists() ? userSnap.data() : {};
+    const name = ud.username || '';
+    if(!name){ body.innerHTML = back + '<p class="small">Ο χρήστης δεν βρέθηκε.</p>'; return; }
+    const mine = uid === me.uid;
+    const follows = !!window.wixxoFollowSet && window.wixxoFollowSet.has(uid);
+    const blocked = !!(window.wixxoPrivacy && window.wixxoPrivacy.blocked && window.wixxoPrivacy.blocked.has(uid));
+    const locked = !mine && ud.isPrivate === true && !follows;
+    const posts = postsSnap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .filter(p => window.wixxoIsAdmin || p.hidden !== true)
+      .sort((a, b) => exMs(b.createdAt) - exMs(a.createdAt));
+    const postsHTML = blocked
+      ? `<p class="small">Έχεις αποκλείσει αυτόν τον χρήστη.</p><button onclick="unblockUser(${arg(uid)})">Άρση αποκλεισμού</button>`
+      : locked
+        ? '<p class="small">🔒 Ιδιωτικός λογαριασμός. Στείλε αίτημα ακολούθησης για να δεις τις αναρτήσεις.</p>'
+        : (posts.map(p => `<div class="panel" id="up_${escR(p.id)}"${p.id === exploreFocusPost ? ' style="outline:2px solid currentColor"' : ''}>` +
+            (p.text ? `<p>${escR(p.text)}</p>` : '') +
+            (p.imageUrl ? `<img src="${escR(p.imageUrl)}" loading="lazy" alt="" style="width:100%;border-radius:12px">` : '') + `</div>`).join('')
+          || '<p class="small">Δεν υπάρχουν αναρτήσεις.</p>');
+    body.innerHTML = back +
+      `<h3>${escR(ud.displayName || name)}</h3><p class="small">@${escR(name)}${ud.isPrivate === true ? ' · 🔒 Ιδιωτικός' : ''}</p>` +
+      (ud.photoUrl ? `<img loading="lazy" decoding="async" src="${escR(ud.photoUrl)}" alt="" class="avatar">` : '') +
+      (ud.bio ? `<p>${escR(ud.bio)}</p>` : '') +
+      `<p class="small">Ακόλουθοι: ${followersCnt.data().count} · Ακολουθεί: ${followingCnt.data().count} · Αναρτήσεις: ${posts.length}</p>` +
+      (mine ? '<p class="small">Αυτό είναι το προφίλ σου.</p>'
+        : `<div class="actions"><button data-follow="${escR(uid)}">${follows ? 'Ακολουθείς' : '＋ Follow'}</button>` +
+          `<button data-msg="${escR(uid)}">✉ Μήνυμα</button></div>`) +
+      '<h4>Αναρτήσεις</h4>' + postsHTML;
+    if(exploreFocusPost){
+      const el = document.getElementById('up_' + exploreFocusPost);
+      if(el) el.scrollIntoView({ block: 'center' });
+    }
+  }catch(e){
+    body.innerHTML = back + `<p class="small">${escR(exploreErr(e))}</p>`;
+  }
+}
+// One delegated listener for all Explore buttons, rows and suggestions
+document.addEventListener('click', e => {
+  const op = e.target.closest('[data-open-post]');
+  if(op) return window.openUserProfile(op.dataset.author, op.dataset.openPost);
+  const open = e.target.closest('[data-open-user]');
+  if(open) return window.openUserProfile(open.dataset.openUser);
+  const fol = e.target.closest('[data-follow]');
+  if(fol) return window.onlineToggleFollow(fol.dataset.follow);
+  const msg = e.target.closest('[data-msg]');
+  if(msg) return window.openMessageTo(msg.dataset.msg);
+  const su = e.target.closest('[data-sugg-user]');
+  if(su){ document.getElementById('exploreSuggestBox').innerHTML = ''; return window.openUserProfile(su.dataset.suggUser); }
+  const st = e.target.closest('[data-sugg-tag]');
+  if(st){
+    const t = st.dataset.suggTag;
+    document.getElementById('exploreUser').value = '#' + t;
+    document.getElementById('exploreSuggestBox').innerHTML = '';
+    clearTimeout(exSearchTimer);
+    runExploreSearch('#' + t);
+    return pickTag(t);
+  }
+  const tag = e.target.closest('[data-tag]');
+  if(tag) return pickTag(tag.dataset.tag);
+  if(e.target.closest('[data-tag-clear]')){ exploreTag = ''; exploreTagPosts = null; renderDiscover(); }
+});
+
+// ---- Saved posts: users/{uid}/saved/{postId} in Firestore (owner only; Firestore syncs them across devices) ----
+let unsubSaved = null, savedSeq = 0;
+window.wixxoSavedSet = new Set();
+window.wixxoSavedIds = [];
+window.wixxoSavedError = '';
+function savedErr(e){
+  console.warn('Saved error:', e.code || e.message);
+  if(e.code === 'permission-denied') return 'Η αποθήκευση απορρίφθηκε. Συνδέσου ξανά, ή ενημέρωσε τους κανόνες Firestore.';
+  if(e.code === 'unavailable' || e.code === 'auth/network-request-failed') return 'Πρόβλημα σύνδεσης. Δοκίμασε ξανά.';
+  return 'Η αποθήκευση δεν ολοκληρώθηκε. Δοκίμασε ξανά.';
+}
+function stopSaved(){
+  if(unsubSaved){ unsubSaved(); unsubSaved = null; }
+  window.wixxoSavedSet = new Set();
+  window.wixxoSavedIds = [];
+  window.wixxoSavedError = '';
+  renderOnlineSaved();
+  if(window.wixxoRenderFeed) window.wixxoRenderFeed();
+}
+function startSaved(uid){
+  stopSaved();
+  unsubSaved = onSnapshot(query(collection(db, 'users', uid, 'saved'), orderBy('savedAt', 'desc'), limit(200)),
+    snap => {
+      window.wixxoSavedIds = snap.docs.map(d => d.id);
+      window.wixxoSavedSet = new Set(window.wixxoSavedIds);
+      window.wixxoSavedError = '';
+      renderOnlineSaved();
+      if(window.wixxoRenderFeed) window.wixxoRenderFeed();
+    },
+    err => {
+      console.warn('Saved listener:', err.code);
+      window.wixxoSavedError = err.code || 'error';
+      renderOnlineSaved();
+    });
+}
+// Shows the saved posts of the signed-in user in the Profile tab (no other user can read this list)
+async function renderOnlineSaved(){
+  const box = document.getElementById('onlineSaved'); if(!box) return;
+  const seq = ++savedSeq;
+  if(!auth.currentUser){ box.innerHTML = '<p class="small">Συνδέσου για να δεις τα αποθηκευμένα σου.</p>'; return; }
+  if(window.wixxoSavedError){ box.innerHTML = `<p class="small">Τα αποθηκευμένα δεν φορτώθηκαν (${escR(window.wixxoSavedError)}). Έλεγξε τους κανόνες Firestore.</p>`; return; }
+  const ids = window.wixxoSavedIds;
+  if(!ids.length){ box.innerHTML = '<p class="small">Δεν έχεις αποθηκεύσει αναρτήσεις ακόμη. Πάτα 🔖 σε μια ανάρτηση.</p>'; return; }
+  box.innerHTML = '<p class="small">Φόρτωση...</p>';
+  const items = await Promise.all(ids.map(async id => {
+    try{
+      const s = await getDoc(doc(db, 'posts', id));
+      if(!s.exists()) return { id, missing: true };
+      const p = s.data();
+      return { id, author: await usernameOf(p.authorId || ''), text: p.text || '', imageUrl: p.imageUrl || '' };
+    }catch(e){ return { id, error: true }; }
+  }));
+  if(seq !== savedSeq) return; // a newer render has started, so this result is stale
+  box.innerHTML = items.map(it => {
+    if(it.missing || it.error) return `<div class="panel"><p class="small">${it.missing ? 'Η ανάρτηση δεν υπάρχει πια.' : 'Η ανάρτηση δεν φορτώθηκε.'}</p><button onclick="onlineToggleSave(${arg(it.id)})">Αφαίρεση</button></div>`;
+    return `<div class="panel post"><b>${escR(it.author)}</b>${it.text ? `<p>${escR(it.text)}</p>` : ''}` +
+      (it.imageUrl ? `<img loading="lazy" decoding="async" src="${escR(it.imageUrl)}" alt="" style="width:100%;border-radius:12px">` : '') +
+      `<div class="actions"><button onclick="onlineToggleSave(${arg(it.id)})">🔖 Αφαίρεση</button></div></div>`;
+  }).join('');
+}
+// Save or unsave a post. The doc id is the post id, so one post is saved at most once per user.
+window.onlineToggleSave = async postId => {
+  const u = auth.currentUser;
+  if(!u) return window.toast('Συνδέσου για να αποθηκεύσεις αναρτήσεις');
+  if(!postId) return;
+  const ref = doc(db, 'users', u.uid, 'saved', postId);
+  try{
+    if(window.wixxoSavedSet.has(postId)){
+      await deleteDoc(ref);
+      window.toast('Αφαιρέθηκε από τα αποθηκευμένα');
+    }else{
+      const s = await getDoc(ref);
+      if(s.exists()) return;
+      await setDoc(ref, { postId, savedAt: serverTimestamp() });
+      window.toast('Αποθηκεύτηκε');
+    }
+  }catch(e){ window.toast(savedErr(e)); }
+};
+
+// ---- Online profile: display name, unique username, bio and photo (users/{uid}, usernames/{key}, profiles/{uid}/) ----
+const USERNAME_RE = /^[\p{L}\p{N}_]{3,30}$/u;
+function profileErr(e){
+  console.warn('Profile save error:', e.code || e.message);
+  if(e.code === 'username-taken') return 'Αυτό το όνομα χρήστη χρησιμοποιείται ήδη. Δοκίμασε άλλο.';
+  if(e.code === 'permission-denied') return 'Η βάση δεδομένων απέρριψε την αποθήκευση. Οι κανόνες Firestore χρειάζονται ενημέρωση.';
+  if(e.code === 'storage/unauthorized') return 'Η μεταφόρτωση της φωτογραφίας απορρίφθηκε. Οι κανόνες Storage χρειάζονται ενημέρωση.';
+  if(e.code === 'unavailable' || e.code === 'auth/network-request-failed') return 'Πρόβλημα σύνδεσης. Δοκίμασε ξανά.';
+  return 'Το προφίλ δεν αποθηκεύτηκε. Δοκίμασε ξανά.';
+}
+// Saves the profile online. Returns { ok, msg } or { ok: true, data }.
+window.wixxoSaveOnlineProfile = async ({ username, displayName, bio, file }) => {
+  const u = auth.currentUser;
+  if(!u) return { ok: false, msg: 'Συνδέσου για να αποθηκεύσεις το προφίλ σου online.' };
+  const name = String(username || '').trim().normalize('NFC');
+  const disp = String(displayName || '').trim();
+  const about = String(bio || '').trim();
+  if(!USERNAME_RE.test(name)) return { ok: false, msg: 'Το όνομα χρήστη πρέπει να έχει 3 έως 30 γράμματα, αριθμούς ή το _ (χωρίς κενά).' };
+  if(disp.length > 60) return { ok: false, msg: 'Το εμφανιζόμενο όνομα χωράει έως 60 χαρακτήρες.' };
+  if(about.length > 300) return { ok: false, msg: 'Το βιογραφικό χωράει έως 300 χαρακτήρες.' };
+  if(file){
+    if(!file.type.startsWith('image/')) return { ok: false, msg: 'Η φωτογραφία προφίλ πρέπει να είναι εικόνα.' };
+    if(file.size > 2 * 1024 * 1024) return { ok: false, msg: 'Η φωτογραφία προφίλ είναι πολύ μεγάλη (έως 2 MB).' };
+  }
+  const key = name.toLowerCase();
+  const userRef = doc(db, 'users', u.uid);
+  const nameRef = doc(db, 'usernames', key);
+  let newPhoto = null;
+  try{
+    const before = await getDoc(userRef);
+    const old = before.exists() ? before.data() : {};
+    const oldKey = old.username ? String(old.username).toLowerCase() : '';
+    const oldRef = oldKey && oldKey !== key ? doc(db, 'usernames', oldKey) : null;
+    let photoUrl = old.photoUrl || '', photoPath = old.photoPath || '';
+    if(file){
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+      photoPath = `profiles/${u.uid}/avatar-${Date.now()}.${ext}`;
+      const r = sRef(storage, photoPath);
+      await uploadBytes(r, file, { contentType: file.type });
+      photoUrl = await getDownloadURL(r);
+      newPhoto = photoPath;
+    }
+    await runTransaction(db, async tx => {
+      // All reads come before writes, as Firestore transactions require
+      const uSnap = await tx.get(userRef);
+      const nSnap = await tx.get(nameRef);
+      const oSnap = oldRef ? await tx.get(oldRef) : null;
+      if(nSnap.exists() && nSnap.data().uid !== u.uid) { const err = new Error('taken'); err.code = 'username-taken'; throw err; }
+      const data = { username: name, displayName: disp, bio: about, photoUrl, photoPath, displayNameLower: searchNorm(disp).slice(0, 60) };
+      if(uSnap.exists()) tx.update(userRef, data);
+      else tx.set(userRef, { ...data, createdAt: serverTimestamp() });
+      if(!nSnap.exists()) tx.set(nameRef, { uid: u.uid, createdAt: serverTimestamp() });
+      // Release the old name only if this user holds it
+      if(oSnap && oSnap.exists() && oSnap.data().uid === u.uid) tx.delete(oldRef);
+    });
+    // Remove the previous photo after the new one is saved (best effort)
+    if(old.photoPath && old.photoPath !== photoPath){
+      try{ await deleteObject(sRef(storage, old.photoPath)); }catch(e){ console.warn('Old photo delete:', e.code || e.message); }
+    }
+    newPhoto = null;
+    return { ok: true, data: { username: name, displayName: disp, bio: about, photoUrl } };
+  }catch(e){
+    if(newPhoto){ try{ await deleteObject(sRef(storage, newPhoto)); }catch(_){} }
+    return { ok: false, msg: profileErr(e) };
+  }
+};
+// Loads the profile fields of another user for Explore
+window.wixxoPublicProfile = async uid => {
+  const s = await getDoc(doc(db, 'users', uid));
+  return s.exists() ? s.data() : null;
+};
+
+// ---- Privacy and security: private account, follow requests, blocks, reports (Firestore) ----
+let unsubRequests = null, unsubBlocks = null;
+window.wixxoPrivacy = { isPrivate: false, requests: [], blocked: new Set(), blockedList: [] };
+window.wixxoPrivateMap = window.wixxoPrivateMap || {};
+function privacyErr(e){
+  console.warn('Privacy error:', e.code || e.message);
+  if(e.code === 'permission-denied') return 'Η ενέργεια απορρίφθηκε. Οι κανόνες Firestore χρειάζονται ενημέρωση.';
+  if(e.code === 'unavailable' || e.code === 'auth/network-request-failed') return 'Πρόβλημα σύνδεσης. Δοκίμασε ξανά.';
+  return 'Η ενέργεια δεν ολοκληρώθηκε. Δοκίμασε ξανά.';
+}
+function refreshPrivacyUI(){
+  if(window.wixxoRenderFeed) window.wixxoRenderFeed();
+  if(window.wixxoRenderPrivacy) window.wixxoRenderPrivacy();
+  if(window.wixxoRefreshExplore) window.wixxoRefreshExplore();
+}
+function startPrivacy(uid){
+  stopPrivacy();
+  unsubRequests = onSnapshot(query(collection(db, 'followRequests'), where('targetId', '==', uid)),
+    snap => { window.wixxoPrivacy.requests = snap.docs.map(d => ({ id: d.id, ...d.data() })); refreshPrivacyUI(); },
+    err => console.warn('Requests error:', err.code));
+  unsubBlocks = onSnapshot(query(collection(db, 'blocks'), where('blockerId', '==', uid)),
+    snap => {
+      window.wixxoPrivacy.blockedList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.wixxoPrivacy.blocked = new Set(snap.docs.map(d => d.data().blockedId));
+      refreshPrivacyUI();
+    },
+    err => console.warn('Blocks error:', err.code));
+  getDoc(doc(db, 'users', uid)).then(s => {
+    window.wixxoPrivacy.isPrivate = !!(s.exists() && s.data().isPrivate === true);
+    window.wixxoPrivateMap[uid] = window.wixxoPrivacy.isPrivate;
+    refreshPrivacyUI();
+  }).catch(() => {});
+}
+function stopPrivacy(){
+  if(unsubRequests){ unsubRequests(); unsubRequests = null; }
+  if(unsubBlocks){ unsubBlocks(); unsubBlocks = null; }
+  window.wixxoPrivacy = { isPrivate: false, requests: [], blocked: new Set(), blockedList: [] };
+  refreshPrivacyUI();
+}
+// Fills the private flag of post authors (fails closed: unknown counts as private for non-followers)
+window.wixxoLoadPrivateFlags = async uids => {
+  const pend = window.wixxoPrivPending || (window.wixxoPrivPending = new Set());
+  const need = [...new Set(uids)].filter(id => !(id in window.wixxoPrivateMap) && !pend.has(id));
+  if(!need.length) return;
+  need.forEach(id => pend.add(id));
+  await Promise.all(need.map(async id => {
+    try{ const s = await getDoc(doc(db, 'users', id)); window.wixxoPrivateMap[id] = !!(s.exists() && s.data().isPrivate === true); }
+    catch(e){ window.wixxoPrivateMap[id] = true; }
+    finally{ pend.delete(id); }
+  }));
+  refreshPrivacyUI();
+};
+window.wixxoSetPrivate = async on => {
+  const u = auth.currentUser;
+  if(!u) return { ok: false, msg: 'Συνδέσου για να αλλάξεις το απόρρητο του λογαριασμού.' };
+  try{
+    await updateDoc(doc(db, 'users', u.uid), { isPrivate: !!on });
+    window.wixxoPrivacy.isPrivate = !!on;
+    window.wixxoPrivateMap[u.uid] = !!on;
+    refreshPrivacyUI();
+    return { ok: true };
+  }catch(e){ return { ok: false, msg: privacyErr(e) }; }
+};
+window.wixxoApproveRequest = async rid => {
+  const u = auth.currentUser;
+  if(!u) return { ok: false, msg: 'Συνδέσου πρώτα.' };
+  const r = window.wixxoPrivacy.requests.find(x => x.id === rid);
+  if(!r) return { ok: false, msg: 'Το αίτημα δεν βρέθηκε.' };
+  try{
+    const b = writeBatch(db);
+    b.set(doc(db, 'follows', `${r.requesterId}_${u.uid}`), { followerId: r.requesterId, followingId: u.uid, createdAt: serverTimestamp() });
+    b.delete(doc(db, 'followRequests', rid));
+    await b.commit();
+    return { ok: true };
+  }catch(e){ return { ok: false, msg: privacyErr(e) }; }
+};
+window.wixxoDeclineRequest = async rid => {
+  try{ await deleteDoc(doc(db, 'followRequests', rid)); return { ok: true }; }
+  catch(e){ return { ok: false, msg: privacyErr(e) }; }
+};
+window.wixxoBlock = async targetUid => {
+  const u = auth.currentUser;
+  if(!u) return { ok: false, msg: 'Συνδέσου για να αποκλείσεις χρήστη.' };
+  if(targetUid === u.uid) return { ok: false, msg: 'Δεν μπορείς να αποκλείσεις τον εαυτό σου.' };
+  if(window.wixxoPrivacy.blocked.has(targetUid)) return { ok: true };
+  try{
+    await setDoc(doc(db, 'blocks', `${u.uid}_${targetUid}`), { blockerId: u.uid, blockedId: targetUid, createdAt: serverTimestamp() });
+    if(window.wixxoFollowSet.has(targetUid)) await deleteDoc(doc(db, 'follows', `${u.uid}_${targetUid}`)).catch(() => {});
+    return { ok: true };
+  }catch(e){ return { ok: false, msg: privacyErr(e) }; }
+};
+window.wixxoUnblock = async targetUid => {
+  const u = auth.currentUser;
+  if(!u) return { ok: false, msg: 'Συνδέσου πρώτα.' };
+  try{ await deleteDoc(doc(db, 'blocks', `${u.uid}_${targetUid}`)); return { ok: true }; }
+  catch(e){ return { ok: false, msg: privacyErr(e) }; }
+};
+window.wixxoReport = async (type, id) => {
+  const u = auth.currentUser;
+  if(!u) return window.toast('Συνδέσου για να κάνεις αναφορά');
+  if(type === 'user' && id === u.uid) return window.toast('Δεν μπορείς να αναφέρεις τον εαυτό σου');
+  const keys = ['spam', 'harassment', 'hate', 'nudity', 'violence', 'other'];
+  const ans = window.prompt('Λόγος αναφοράς (γράψε τον αριθμό):\n1 Spam\n2 Παρενόχληση\n3 Μίσος\n4 Γυμνό περιεχόμενο\n5 Βία\n6 Άλλο', '1');
+  if(ans === null) return;
+  const reason = keys[parseInt(ans, 10) - 1];
+  if(!reason) return window.toast('Διάλεξε αριθμό από 1 έως 6');
+  try{
+    await addDoc(collection(db, 'reports'), { reporterId: u.uid, targetType: type, targetId: String(id).slice(0, 200), reason, details: '', createdAt: serverTimestamp() });
+    window.toast('Η αναφορά στάλθηκε. Θα εξεταστεί.');
+  }catch(e){ window.toast(privacyErr(e)); }
+};
+
+// ---- Admin dashboard: access is granted only by admins/{uid}, which only the owner creates in the Firebase console ----
+window.wixxoIsAdmin = false;
+async function checkAdmin(uid){
+  try{ const s = await getDoc(doc(db, 'admins', uid)); window.wixxoIsAdmin = s.exists(); }
+  catch(e){ window.wixxoIsAdmin = false; }
+  const b = document.getElementById('adminOpen');
+  if(b) b.classList.toggle('hidden', !window.wixxoIsAdmin);
+}
+function adminErr(e){
+  console.warn('Admin error:', e.code || e.message);
+  if(e.code === 'permission-denied') return 'Δεν έχεις δικαίωμα διαχειριστή για αυτή την ενέργεια.';
+  return 'Η ενέργεια δεν ολοκληρώθηκε. Δοκίμασε ξανά.';
+}
+// Loads the stats, the latest reports and the targets of the reports
+window.wixxoAdminLoad = async () => {
+  if(!window.wixxoIsAdmin) throw Object.assign(new Error('not admin'), { code: 'permission-denied' });
+  const [rs, nUsers, nPosts, nHidden] = await Promise.all([
+    getDocs(query(collection(db, 'reports'), orderBy('createdAt', 'desc'), limit(100))),
+    getCountFromServer(collection(db, 'users')),
+    getCountFromServer(collection(db, 'posts')),
+    getCountFromServer(query(collection(db, 'posts'), where('hidden', '==', true)))
+  ]);
+  const reports = await Promise.all(rs.docs.map(async d => {
+    const r = { id: d.id, ...d.data() };
+    try{
+      if(r.targetType === 'post'){
+        const s = await getDoc(doc(db, 'posts', r.targetId));
+        r.target = s.exists() ? { exists: true, text: s.data().text || '', authorId: s.data().authorId || '', authorName: s.data().authorName || '', hidden: s.data().hidden === true, imagePath: s.data().imagePath || '' } : { exists: false };
+      } else {
+        const s = await getDoc(doc(db, 'users', r.targetId));
+        r.target = s.exists() ? { exists: true, username: s.data().username || '' } : { exists: false };
+      }
+    }catch(e){ r.target = { exists: false, error: true }; }
+    return r;
+  }));
+  const open = reports.filter(r => !r.status || r.status === 'open');
+  return { stats: { users: nUsers.data().count, posts: nPosts.data().count, hidden: nHidden.data().count, openReports: open.length, totalReports: reports.length }, reports: open };
+};
+window.wixxoAdminResolve = async (rid, status) => {
+  const u = auth.currentUser;
+  if(!u || !window.wixxoIsAdmin) return { ok: false, msg: 'Δεν έχεις δικαίωμα διαχειριστή.' };
+  if(status !== 'resolved' && status !== 'dismissed') return { ok: false, msg: 'Άκυρη ενέργεια.' };
+  try{ await updateDoc(doc(db, 'reports', rid), { status, resolvedBy: u.uid, resolvedAt: serverTimestamp() }); return { ok: true }; }
+  catch(e){ return { ok: false, msg: adminErr(e) }; }
+};
+window.wixxoAdminHide = async (pid, hide) => {
+  const u = auth.currentUser;
+  if(!u || !window.wixxoIsAdmin) return { ok: false, msg: 'Δεν έχεις δικαίωμα διαχειριστή.' };
+  try{ await updateDoc(doc(db, 'posts', pid), { hidden: !!hide, moderatedBy: u.uid, moderatedAt: serverTimestamp() }); return { ok: true }; }
+  catch(e){ return { ok: false, msg: adminErr(e) }; }
+};
+window.wixxoAdminDeletePost = async (pid, imagePath) => {
+  if(!window.wixxoIsAdmin) return { ok: false, msg: 'Δεν έχεις δικαίωμα διαχειριστή.' };
+  try{
+    await deleteDoc(doc(db, 'posts', pid));
+    if(imagePath){ try{ await deleteObject(sRef(storage, imagePath)); }catch(e){ console.warn('Image delete:', e.code || e.message); } }
+    return { ok: true };
+  }catch(e){ return { ok: false, msg: adminErr(e) }; }
+};
+
+// ---- Search helpers: accent-insensitive words and hashtags, stored with each new post ----
+const searchNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function postTerms(text){
+  const t = String(text || '');
+  const hashtags = [...new Set((t.match(/#[\p{L}\p{N}_]{2,30}/gu) || []).map(x => searchNorm(x.slice(1))))].slice(0, 30);
+  const keywords = [...new Set(searchNorm(t).match(/[\p{L}\p{N}]{2,30}/gu) || [])].slice(0, 100);
+  return { hashtags, keywords };
+}
+// Online search: usernames and display names (prefix), and posts by one word or one hashtag.
+// Phrases and older posts are matched in the app against the recent posts it already loaded.
+window.wixxoExploreSearch = async raw => {
+  if(!auth.currentUser) throw Object.assign(new Error('signed out'), { code: 'unauthenticated' });
+  const q = String(raw || '').trim();
+  const n = searchNorm(q);
+  const tagMode = n.startsWith('#');
+  const tag = tagMode ? (n.slice(1).trim().split(/\s+/)[0] || '') : '';
+  const word = tagMode ? '' : (n.split(/\s+/).filter(Boolean)[0] || '');
+  const users = [];
+  if(!tagMode && n.length >= 2){
+    const variants = [...new Set([q, q.toLowerCase(), q.charAt(0).toUpperCase() + q.slice(1).toLowerCase()])];
+    const snaps = await Promise.all([
+      ...variants.map(v => getDocs(query(collection(db, 'users'), orderBy('username'), startAt(v), endAt(v + '\uf8ff'), limit(20)))),
+      getDocs(query(collection(db, 'users'), orderBy('displayNameLower'), startAt(n), endAt(n + '\uf8ff'), limit(20)))
+    ]);
+    const seen = new Map();
+    snaps.forEach(s => s.docs.forEach(d => { const name = d.data().username; if(name && !seen.has(d.id)) seen.set(d.id, name); }));
+    users.push(...[...seen].map(([uid, name]) => ({ uid, name })));
+  }
+  let postSnap = null;
+  if(tag) postSnap = await getDocs(query(collection(db, 'posts'),where('visibility', '==', 'public'), where('hashtags', 'array-contains', tag), limit(50)));
+  else if(word) postSnap = await getDocs(query(collection(db, 'posts'),where('visibility', '==', 'public'), where('keywords', 'array-contains', word), limit(50)));
+  const posts = postSnap ? postSnap.docs.map(d => {
+    const p = d.data();
+    return { id: d.id, authorId: p.authorId || '', authorName: p.authorName || '', text: p.text || '', imageUrl: p.imageUrl || '', hidden: p.hidden === true };
+  }) : [];
+  return { users, posts };
+};
+// Likes per post (counted from the likes subcollection, only for the ids asked)
+window.wixxoLikeCounts = async ids => {
+  const out = {};
+  await Promise.all(ids.map(async id => {
+    try{ out[id] = (await getCountFromServer(collection(db, 'posts', id, 'likes'))).data().count; }
+    catch(e){ out[id] = 0; }
+  }));
+  return out;
+};
+
+// Keeps the signed-in state in step with the page; the app logic lives in the classic script
+onAuthStateChanged(auth, async u => {
+  updateAuthUI(u);
+  let remote = null;
+  if(u){ try{ remote = await loadUserDoc(u); }catch(e){ console.warn('Firestore load failed:', e.code); } }
+  if(window.wixxoOnAuth) window.wixxoOnAuth(u, remote);
+  if(u){ checkAdmin(u.uid); startPrivacy(u.uid); startFeed(); startFollows(u.uid); startMessages(u.uid); startNotifications(u.uid); restartStories(); startReels(); startExplore(); startSaved(u.uid); } else { window.wixxoIsAdmin = false; stopPrivacy(); stopFeed(); stopFollows(); stopMessages(); stopNotifications(); stopStories(); stopReels(); stopExplore(); stopSaved(); publishOnline([]); }
+});
+</script>
+
 <script>
 const $=id=>document.getElementById(id);
-const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-let users=J('v12u',[]),posts=J('v12p',[]),stories=J('v12s',[]),msgs=J('v12m',[]),notes=J('v12n',[]),reels=J('v12r',[]),current=localStorage.getItem('v12c')||'';
-function save(){[['v12u',users],['v12p',posts],['v12s',stories],['v12m',msgs],['v12n',notes],['v12r',reels]].forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v)))}
-function me(){return users.find(u=>u.email===current)}
+// Shared live state for online posts (filled by the Firestore listeners in the module script)
+window.wixxoStats={};window.wixxoOpenComments=new Set();window.wixxoDrafts={};
+function statOf(id){return window.wixxoStats[id]||{likes:0,liked:false,comments:0,commentList:[]}}
+function draftComment(id,v){window.wixxoDrafts[id]=v}
+function toggleOnlineComments(id){const o=window.wixxoOpenComments;if(o.has(id))o.delete(id);else o.add(id);const b=$('cs-'+id);if(b)b.classList.toggle('hidden',!o.has(id))}
+// Keeps the w19 keys so data saved by earlier versions still loads
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let posts=get('w19posts',[]),stories=get('w19stories',[]),reels=get('w19reels',[]),messages=get('w19messages',[]),notices=get('w19notices',[]),saved=get('w19saved',[]),following=get('w19following',[]),profile=get('w19profile',{name:'Χρήστης',bio:'',avatar:''}),filter='all';
+
+// Writes to browser storage; shows a message if the browser is full
+function store(){
+const data={w19posts:posts,w19stories:stories,w19reels:reels,w19messages:messages,w19notices:notices,w19saved:saved,w19following:following,w19profile:profile};
+try{for(const k in data)localStorage.setItem(k,JSON.stringify(data[k]));if(window.wixxoUid)localStorage.setItem('wixxo_profile_'+window.wixxoUid,JSON.stringify(profile));return true}
+catch{toast('Ο χώρος αποθήκευσης του browser είναι γεμάτος');return false}
+}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-// Safe JS string literal for use inside an HTML attribute such as onclick="f(...)"
 function arg(v){return esc(JSON.stringify(String(v)))}
-function toggle(){$('reg').classList.toggle('hidden');$('log').classList.toggle('hidden')}
-function register(){let n=$('name').value.trim(),e=$('email').value.trim().toLowerCase(),p=$('pass').value;if(!n||!e||!p)return alert('Fill all fields');if(users.some(u=>u.email===e))return alert('Email exists');users.push({name:n,email:e,pass:p,bio:'',following:[],saved:[],blocked:[]});current=e;save();enter()}
-function login(){let e=$('le').value.trim().toLowerCase(),p=$('lp').value;if(!users.some(u=>u.email===e&&u.pass===p))return alert('Wrong details');current=e;save();enter()}
-function enter(){localStorage.setItem('v12c',current);$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('nav').classList.remove('hidden');$('who').textContent=me().name;show('home')}
-function show(id){['home','explore','profile','reels','messages','saved','alerts','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==id));render()}
-function publish(){let t=$('txt').value.trim(),f=$('pic').files[0];if(!t&&!f)return alert('Write something');if(f&&f.size>300000)return alert('Image too large');let done=img=>{posts.unshift({id:Date.now(),email:current,text:t,img,likes:[],comments:[]});save();$('txt').value='';$('pic').value='';render()};if(f){let r=new FileReader();r.onload=()=>done(r.result);r.readAsDataURL(f)}else done('')}
-function html(p){let u=users.find(x=>x.email===p.email);return `<div class="card post"><b>${esc(u?.name||'User')}</b><p>${esc(p.text)}</p>${p.img?`<img src="${esc(p.img)}">`:''}<button onclick="like(${p.id})">❤️ ${p.likes.length}</button><button onclick="bookmark(${p.id})">🔖 Save</button><input id="c${p.id}" placeholder="Comment"><button onclick="comment(${p.id})">Send</button>${p.comments.map(c=>`<p class="muted">${esc(c)}</p>`).join('')}${p.email===current?`<button onclick="del(${p.id})">Delete</button>`:`<button onclick="report(${arg(p.email)})">Report</button>`}</div>`}
-function render(){if(!me())return;$('feed').innerHTML=posts.filter(p=>!me().blocked.includes(p.email)).map(html).join('');$('mine').innerHTML=posts.filter(p=>p.email===current).map(html).join('');$('av').textContent=me().name[0].toUpperCase();$('pn').textContent=me().name;$('bio').textContent=me().bio||'No bio yet';$('stats').textContent=me().following.length+' Following • '+users.filter(u=>u.following.includes(current)).length+' Followers';$('saves').innerHTML=posts.filter(p=>me().saved.includes(p.id)).map(html).join('');$('stories').innerHTML=stories.filter(s=>Date.now()-s.time<86400000).map(s=>`<span class="story" onclick="showStory(${s.time})">${esc(s.name[0])}</span>`).join('');$('notes').innerHTML=notes.filter(n=>n.to===current).map(n=>`<p>${esc(n.text)}</p>`).join('');$('videos').innerHTML=reels.map(r=>`<div class="card"><b>${esc(r.name)}</b><video controls src="${esc(r.url)}"></video></div>`).join('');explore();chat()}
-function showStory(t){let s=stories.find(x=>x.time===t);if(s)alert(s.name+': '+s.text)}
-function like(id){let p=posts.find(x=>x.id===id);p.likes=p.likes.includes(current)?p.likes.filter(x=>x!==current):[...p.likes,current];if(p.email!==current)notes.unshift({to:p.email,text:me().name+' liked your post'});save();render()}
-function comment(id){let v=$('c'+id).value.trim();if(!v)return;let p=posts.find(x=>x.id===id);p.comments.push(me().name+': '+v);if(p.email!==current)notes.unshift({to:p.email,text:me().name+' commented on your post'});save();render()}
-function del(id){posts=posts.filter(p=>p.id!==id);save();render()}
-function bookmark(id){let m=me();m.saved=m.saved.includes(id)?m.saved.filter(x=>x!==id):[...m.saved,id];save();render()}
-function story(){let t=$('st').value.trim();if(!t)return;stories.unshift({email:current,name:me().name,text:t,time:Date.now()});$('st').value='';save();render()}
-function saveBio(){me().bio=$('nb').value.trim();save();render()}
-function explore(){if(!$('people'))return;let q=$('q').value.toLowerCase();$('people').innerHTML=users.filter(u=>u.email!==current&&!me().blocked.includes(u.email)&&u.name.toLowerCase().includes(q)).map(u=>`<div class="card">${esc(u.name)} <button onclick="follow(${arg(u.email)})">${me().following.includes(u.email)?'Unfollow':'Follow'}</button></div>`).join('')}
-function follow(e){let a=me().following;me().following=a.includes(e)?a.filter(x=>x!==e):[...a,e];if(me().following.includes(e))notes.unshift({to:e,text:me().name+' followed you'});save();render()}
-function send(){let to=$('to').value.trim().toLowerCase(),v=$('msg').value.trim();if(!users.some(u=>u.email===to)||!v)return alert('Check recipient and message');msgs.push({from:current,to,text:v});$('msg').value='';save();chat()}
-function chat(){$('chat').innerHTML=msgs.filter(m=>m.from===current||m.to===current).map(m=>`<p>${esc(m.from)}: ${esc(m.text)}</p>`).join('')}
-function reel(){let f=$('vid').files[0];if(!f)return alert('Choose video');if(f.size>200000)return alert('Video too large for demo');let r=new FileReader();r.onload=()=>{reels.unshift({name:me().name,url:r.result});$('vid').value='';save();render()};r.readAsDataURL(f)}
-function report(e){notes.unshift({to:current,text:'Local report for '+e});save();render();alert('Report saved locally')}
-function logout(){current='';localStorage.removeItem('v12c');location.reload()}
-if(current&&me())enter();
+let toastTimer;
+function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>x.style.display='none',1800)}
+function notice(t){notices.unshift(t);notices=notices.slice(0,50)}
+
+function page(id,b){
+document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
+$(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+if(b)b.classList.add('active');
+if(id==='admin'&&window.wixxoRenderAdmin)window.wixxoRenderAdmin();
+if(id==='search'&&window.wixxoLoadExplore)window.wixxoLoadExplore();
+render();
+}
+function setFilter(f){filter=f;render()}
+
+function addPost(){
+const t=$('postText').value.trim(),f=$('postFile').files[0];
+if(!t&&!f)return toast('Γράψε κάτι ή πρόσθεσε εικόνα');
+if(!window.wixxoUid||!window.wixxoCreatePost)return toast('Συνδέσου για να δημοσιεύσεις');
+if(f&&!f.type.startsWith('image/'))return toast('Μόνο εικόνες μπορείς να ανεβάσεις');
+if(f&&f.size>5*1024*1024)return toast('Η εικόνα είναι πολύ μεγάλη (έως 5 MB)');
+window.wixxoCreatePost(t,f).then(()=>{
+$('postText').value='';$('postFile').value='';
+toast('Δημοσιεύτηκε!');
+}).catch(e=>toast(e.message));
+}
+function like(id){
+const p=posts.find(x=>x.id===id);if(!p)return;
+p.likes=p.likes||[];
+if(p.likes.includes(profile.name))p.likes=p.likes.filter(x=>x!==profile.name);
+else{p.likes.push(profile.name);notice('Έκανες like σε δημοσίευση')}
+store();render();
+}
+function comment(id){
+const t=prompt('Γράψε σχόλιο:');if(!t||!t.trim())return;
+const p=posts.find(x=>x.id===id);if(!p)return;
+p.comments=p.comments||[];
+p.comments.push({name:profile.name,text:t.trim()});
+store();render();
+}
+function editPost(id){
+const p=posts.find(x=>x.id===id);if(!p)return;
+const t=prompt('Επεξεργασία δημοσίευσης:',p.text);
+if(t!==null&&t.trim()){p.text=t.trim();store();render();toast('Ενημερώθηκε!')}
+}
+function del(id){
+if(!confirm('Να διαγραφεί η δημοσίευση;'))return;
+posts=posts.filter(x=>x.id!==id);saved=saved.filter(x=>x!==id);
+store();render();
+}
+function savePost(id){
+saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];
+store();render();
+}
+function follow(name){
+if(name===profile.name)return toast('Είναι το δικό σου προφίλ');
+following=following.includes(name)?following.filter(x=>x!==name):[...following,name];
+store();render();
+}
+function sharePost(id){
+const p=posts.find(x=>x.id===id);if(!p)return;
+const txt='WIXXO • '+p.user+'\n'+p.text;
+if(navigator.share)navigator.share({title:'WIXXO',text:txt}).catch(()=>{});
+else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Αντιγράφηκε!')).catch(()=>toast('Δεν έγινε αντιγραφή'));
+else toast('Η κοινοποίηση δεν υποστηρίζεται');
+}
+function postHTML(p){
+const mine=p.user===profile.name;
+const liked=(p.likes||[]).includes(profile.name);
+const comments=(p.comments||[]).map(c=>typeof c==='string'?`<div class="comment">${esc(c)}</div>`:`<div class="comment"><b>${esc(c.name||c.user)}</b><br>${esc(c.text)}</div>`).join('');
+return `<div class="panel post"><b>${esc(p.user)}</b><p>${esc(p.text)}</p>${p.img?`<img loading="lazy" decoding="async" src="${esc(p.img)}" alt="" onclick="openViewer(this.src)">`:''}<div class="actions"><button onclick="like(${p.id})">${liked?'♥':'♡'} ${(p.likes||[]).length}</button><button onclick="comment(${p.id})">Σχόλια (${(p.comments||[]).length})</button><button onclick="savePost(${p.id})">${saved.includes(p.id)?'★ Αποθηκευμένο':'☆ Αποθήκευση'}</button><button onclick="sharePost(${p.id})">↗ Κοινοποίηση</button>${mine?`<button onclick="editPost(${p.id})">Επεξεργασία</button><button onclick="del(${p.id})">Διαγραφή</button>`:''}</div>${comments}</div>`;
+}
+
+// ---- Online stories: bar, viewer and composer ----
+function storyItemHTML(s){
+  const mine = s.authorId === window.wixxoUid;
+  const inner = s.imageUrl ? `<img loading="lazy" decoding="async" src="${esc(s.imageUrl)}" alt="">` : `<div class="storyTxt">${esc((s.text || '').slice(0, 40))}</div>`;
+  return `<span class="storyItem"><span class="story" onclick="openStory(${arg(s.id)})">${inner}</span><small>${mine ? 'Εσύ' : esc(s.authorName || 'Χρήστης')}</small></span>`;
+}
+window.wixxoRenderStories = () => {
+  const bar = $('onlineStories'); if(!bar) return;
+  const hint = $('storyAuth');
+  if(hint) hint.textContent = window.wixxoUid ? '' : 'Συνδέσου για να δεις και να δημοσιεύσεις stories.';
+  if(!window.wixxoUid){ bar.innerHTML = ''; return; }
+  if(window.wixxoStoryError){ bar.innerHTML = `<small class="small">Τα Stories δεν φορτώθηκαν (${esc(window.wixxoStoryError)}). Έλεγξε τους κανόνες Firestore.</small>`; return; }
+  const list = window.wixxoStories || [];
+  bar.innerHTML = list.length ? list.map(storyItemHTML).join('') : '<small class="small">Δεν υπάρχουν ενεργά stories. Λήγουν μετά από 24 ώρες.</small>';
+};
+function openStory(id){
+  const s = (window.wixxoStories || []).find(x => x.id === id);
+  if(!s) return toast('Το story έληξε ή δεν είναι διαθέσιμο');
+  const mine = s.authorId === window.wixxoUid;
+  $('storyView').innerHTML = `<div class="storyCard" onclick="event.stopPropagation()"><div class="actions"><b>${esc(s.authorName || 'Χρήστης')}</b> <span class="small">${esc(fmtTime(s.createdAt))}</span></div>${s.imageUrl ? `<img loading="lazy" decoding="async" src="${esc(s.imageUrl)}" alt="">` : ''}${s.text ? `<p>${esc(s.text)}</p>` : ''}<div class="actions">${mine ? `<button onclick="wixxoDeleteStory(${arg(s.id)})">Διαγραφή</button>` : ''}<button onclick="closeStory()">Κλείσιμο</button></div></div>`;
+  $('storyView').classList.remove('hidden');
+}
+function closeStory(){ $('storyView').classList.add('hidden'); $('storyView').innerHTML = ''; }
+window.wixxoCloseStory = closeStory;
+function publishOnlineStory(){
+  const t = $('storyText').value.trim(), f = $('storyImg').files[0];
+  if(!t && !f) return toast('Γράψε κάτι ή πρόσθεσε εικόνα');
+  if(!window.wixxoUid || !window.wixxoPublishStory) return toast('Συνδέσου για να δημοσιεύσεις story');
+  if(f && !f.type.startsWith('image/')) return toast('Μόνο εικόνες μπορείς να ανεβάσεις');
+  if(f && f.size > 5*1024*1024) return toast('Η εικόνα είναι πολύ μεγάλη (έως 5 MB)');
+  window.wixxoPublishStory(t, f).then(() => {
+    $('storyText').value = ''; $('storyImg').value = '';
+    toast('Το story δημοσιεύτηκε (ισχύει 24 ώρες)');
+  }).catch(e => toast(e.message));
+}
+function openViewer(src){$('viewerImg').src=src;$('viewer').style.display='flex'}
+function closeViewer(){$('viewer').style.display='none';$('viewerImg').src=''}
+function addStory(){
+const f=$('storyFile').files[0];if(!f)return toast('Διάλεξε εικόνα');
+if(f.size>500000)return toast('Η εικόνα είναι πολύ μεγάλη (έως 500 KB)');
+const r=new FileReader();
+r.onload=()=>{stories.unshift({id:Date.now(),user:profile.name,img:r.result});if(!store()){stories.shift();return}$('storyFile').value='';render();toast('Story προστέθηκε!')};
+r.readAsDataURL(f);
+}
+function renderStories(){
+$('stories').innerHTML=stories.map((s,i)=>`<span class="story" onclick="openViewer(stories[${i}].img)"><img loading="lazy" decoding="async" src="${esc(s.img)}" alt=""></span>`).join('')||'<small class="small">Δεν υπάρχουν ιστορίες ακόμη.</small>';
+}
+
+function addReel(){
+const f=$('reelFile').files[0];if(!f)return toast('Διάλεξε βίντεο');
+if(f.size>3*1024*1024)return toast('Το βίντεο είναι μεγάλο για το demo (έως 3 MB)');
+const r=new FileReader();
+r.onload=()=>{reels.unshift({src:r.result,user:profile.name});if(!store()){reels.shift();return}$('reelFile').value='';render();toast('Reel προστέθηκε!')};
+r.readAsDataURL(f);
+}
+function renderReels(){$('reelList').innerHTML=reels.map(r=>`<div class="panel"><b>${esc(r.user||'WIXXO')}</b><video controls playsinline preload="metadata" src="${esc(r.src)}"></video></div>`).join('')||'<p class="small">Δεν υπάρχουν Reels ακόμη.</p>'}
+
+// ---- Private messages: conversations/{minUid_maxUid} + messages subcollection ----
+// Only the two members can read or write (enforced by Firestore rules, see firestore.rules).
+function sendMessage(){
+  const t = $('msgText').value.trim();
+  const target = window.wixxoChatWith;
+  if(!target) return toast('Επίλεξε πρώτα συνομιλία');
+  if(!t) return toast('Γράψε ένα μήνυμα');
+  if(!window.wixxoSendMessage) return toast('Συνδέσου για να στείλεις μηνύματα');
+  window.wixxoSendMessage(target.uid, t);
+}
+function fmtTime(t){
+  try{ return t && t.toDate ? t.toDate().toLocaleString('el-GR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'αποστολή...'; }catch(e){ return ''; }
+}
+window.wixxoRenderConvs = () => {
+  const el = $('convList'); if(!el) return;
+  if(!window.wixxoUid){ el.innerHTML = ''; return; }
+  if(window.wixxoConvError){ el.innerHTML = `<p class="small">Οι συνομιλίες δεν φορτώθηκαν (${esc(window.wixxoConvError)}). Οι κανόνες Firestore χρειάζονται έλεγχο.</p>`; return; }
+  const q = ((($('convSearch') || {}).value) || '').trim().toLowerCase();
+  const all = window.wixxoConvs || [];
+  const list = q ? all.filter(c => (c.other || '').toLowerCase().includes(q) || (c.last || '').toLowerCase().includes(q)) : all;
+  if(!all.length){ el.innerHTML = '<p class="small">Δεν υπάρχουν συνομιλίες. Άνοιξε μια ανάρτηση και πάτα ✉.</p>'; return; }
+  el.innerHTML = list.length
+    ? list.map(c => {
+        const pres = window.wixxoPresenceText ? window.wixxoPresenceText(c.otherId) : '';
+        return `<div class="panel"><button onclick="wixxoOpenChat(${arg(c.otherId)})"><b>${esc(c.other)}</b></button>` +
+          (pres ? ` <span class="small presence">${esc(pres)}</span>` : '') +
+          `<p class="small">${esc(c.last)}</p></div>`;
+      }).join('')
+    : '<p class="small">Δεν βρέθηκαν συνομιλίες για αυτή την αναζήτηση.</p>';
+};
+window.wixxoRenderChat = () => {
+  const box = $('chatBox'); if(!box) return;
+  const w = window.wixxoChatWith;
+  if(!w || !window.wixxoUid){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  $('chatTitle').textContent = 'Συνομιλία με ' + (w.name || '…');
+  const pres = $('chatPresence'); if(pres) pres.textContent = window.wixxoPresenceText ? window.wixxoPresenceText(w.uid) : '';
+  const log = $('chatLog');
+  if(window.wixxoChatError){ log.innerHTML = `<p class="small">Δεν έχεις άδεια για αυτή τη συνομιλία (${esc(window.wixxoChatError)}).</p>`; return; }
+  const me = window.wixxoUid;
+  const all = window.wixxoChatMsgs || [];
+  const q = ((($('chatFind') || {}).value) || '').trim().toLowerCase();
+  const msgs = q ? all.filter(m => (m.text || '').toLowerCase().includes(q)) : all;
+  if(!all.length){ log.innerHTML = '<p class="small">Δεν υπάρχουν μηνύματα ακόμα.</p>'; return; }
+  if(!msgs.length){ log.innerHTML = '<p class="small">Δεν βρέθηκαν μηνύματα για αυτή την αναζήτηση.</p>'; return; }
+  log.innerHTML = msgs.map(m => {
+    const mine = m.senderId === me;
+    const state = mine ? (m.readAt ? '✓✓ Διαβάστηκε' : '✓ Εστάλη') : '';
+    const del = mine ? `<button onclick="wixxoDeleteMessage(${arg(m.id)})">Διαγραφή</button>` : '';
+    return `<div class="bubRow${mine ? ' mine' : ''}"><div class="bub ${mine ? 'me' : 'them'}">` +
+      (mine ? '' : `<div class="bubMeta"><b>${esc(m.senderName || 'Χρήστης')}</b></div>`) +
+      `${esc(m.text)}<div class="bubFoot"><span>${esc(fmtTime(m.createdAt))}</span>${state ? `<span>${state}</span>` : ''}${del}</div></div></div>`;
+  }).join('');
+  log.scrollTop = log.scrollHeight;
+};
+// ---- Online notifications (unread badge, history, mark as read) ----
+function notifText(n){
+  if(n.type === 'like') return 'σου άρεσε η ανάρτησή σου';
+  if(n.type === 'comment') return 'σχολίασε την ανάρτησή σου' + (n.text ? ': ' + n.text : '');
+  if(n.type === 'follow') return 'άρχισε να σε ακολουθεί';
+  if(n.type === 'message') return 'σου έστειλε μήνυμα' + (n.text ? ': ' + n.text : '');
+  return 'νέα ειδοποίηση';
+}
+function notifHTML(n){
+  const unread = !n.read;
+  const open = n.type === 'message' ? `<button onclick="openMessageTo(${arg(n.actorId)})">✉ Άνοιγμα</button>` : '';
+  const mark = unread ? `<button onclick="markNotifRead(${arg(n.id)})">Σημείωση ως διαβασμένης</button>` : '';
+  return `<div class="panel" style="${unread ? 'border-left:3px solid #702cff' : ''}"><b>${esc(n.actorName || 'Χρήστης')}</b> ${esc(notifText(n))}<p class="small">${esc(fmtTime(n.createdAt))}${unread ? ' · Νέα' : ''}</p><div class="actions">${mark}${open}</div></div>`;
+}
+window.wixxoRenderNotifs = () => {
+  const badge = $('notifBadge'), list = $('notifList'); if(!badge || !list) return;
+  const all = (window.wixxoNotifs || []).filter(n => notifWanted(n.type));
+  const unread = all.filter(n => !n.read).length;
+  badge.textContent = unread > 99 ? '99+' : String(unread);
+  badge.classList.toggle('hidden', unread === 0);
+  $('notifAuth').textContent = window.wixxoUid ? '' : 'Συνδέσου για να δεις τις ειδοποιήσεις σου.';
+  if(!window.wixxoUid){ list.innerHTML = ''; return; }
+  if(window.wixxoNotifError){ list.innerHTML = `<p class="small">Οι ειδοποιήσεις δεν φορτώθηκαν (${esc(window.wixxoNotifError)}). Οι κανόνες Firestore χρειάζονται έλεγχο.</p>`; return; }
+  list.innerHTML = all.length ? all.map(notifHTML).join('') : '<p class="small">Δεν υπάρχουν ειδοποιήσεις.</p>';
+};
+function markNotifRead(id){ if(window.wixxoMarkRead) window.wixxoMarkRead(id); }
+function markAllNotifsRead(){ if(window.wixxoMarkAllRead) window.wixxoMarkAllRead(); }
+
+// Opens the Messages tab with a conversation with this user (used by the ✉ button on posts)
+window.openMessageTo = uid => {
+  const btn = document.querySelector('nav button[onclick*="messages"]');
+  page('messages', btn);
+  if(window.wixxoOpenChat) window.wixxoOpenChat(uid);
+};
+function renderMessages(){
+  const onlineMsgs = !!window.wixxoUid;
+  $('msgAuth').textContent = onlineMsgs ? '' : 'Συνδέσου για να δεις και να στείλεις ιδιωτικά μηνύματα.';
+  if(window.wixxoRenderConvs) window.wixxoRenderConvs();
+  if(window.wixxoRenderChat) window.wixxoRenderChat();
+}
+window.wixxoRenderMessages = renderMessages;
+
+async function saveProfile(){
+if(window.wixxoUid) return saveOnlineProfile();
+const old=profile.name;
+profile.name=$('username').value.trim()||'Χρήστης';
+profile.bio=$('bio').value.trim();
+if(old!==profile.name){
+posts.forEach(p=>{if(p.user===old)p.user=profile.name});
+stories.forEach(s=>{if(s.user===old)s.user=profile.name});
+reels.forEach(r=>{if(r.user===old)r.user=profile.name});
+}
+const f=$('avatarFile').files[0];
+const done=()=>{if(store()){$('avatarFile').value='';render();toast('Το προφίλ αποθηκεύτηκε!')}};
+if(f){
+if(f.size>500000)return toast('Η εικόνα προφίλ είναι πολύ μεγάλη (έως 500 KB)');
+const r=new FileReader();r.onload=()=>{profile.avatar=r.result;done()};r.readAsDataURL(f);
+}else done();
+}
+async function saveOnlineProfile(){
+const r=await window.wixxoSaveOnlineProfile({username:$('username').value,displayName:$('displayName').value,bio:$('bio').value,file:$('avatarFile').files[0]||null});
+if(!r.ok){toast(r.msg);return}
+window.wixxoOnline={displayName:r.data.displayName,bio:r.data.bio,photoUrl:r.data.photoUrl};
+nameCache[window.wixxoUid]=r.data.username;
+profile.name=r.data.username;
+$('avatarFile').value='';
+render();
+toast('Το προφίλ αποθηκεύτηκε online!');
+}
+function renderProfile(){
+const on=window.wixxoUid?(window.wixxoOnline||{}):null;
+$('profileTitle').textContent=on?(on.displayName||profile.name):profile.name;
+$('profileHandle').textContent=on?'@'+profile.name:'';
+$('profileBio').textContent=on?(on.bio||''):profile.bio;
+const av=$('avatarPreview');
+const photo=on?on.photoUrl:profile.avatar;
+if(photo){av.src=photo;av.style.display='block'}else av.style.display='none';
+$('postCount').textContent=posts.filter(p=>p.user===profile.name).length;
+$('followingCount').textContent=window.wixxoFollowingCount||0;
+if($('followersCount')) $('followersCount').textContent=window.wixxoFollowerCount||0;
+}
+function renderSaved(){
+$('saved').innerHTML=saved.map(id=>posts.find(p=>p.id===id)).filter(Boolean).map(p=>`<p><b>${esc(p.user)}</b>: ${esc(p.text)}</p>`).join('')||'<p class="small">Δεν έχεις αποθηκεύσει posts.</p>';
+}
+function renderSearch(){
+const q=$('searchInput').value.toLowerCase().trim();
+const hits=posts.filter(p=>(p.text+' '+p.user).toLowerCase().includes(q));
+$('searchResults').innerHTML=hits.map(p=>`<div class="panel"><b>${esc(p.user)}</b><p>${esc(p.text)}</p>${p.img?`<img loading="lazy" decoding="async" src="${esc(p.img)}" alt="" style="width:100%;border-radius:12px" onclick="openViewer(this.src)">`:''}</div>`).join('')||'<p class="small">Δεν βρέθηκαν αποτελέσματα.</p>';
+}
+// Online posts from all users (Firestore), then this device's older local posts
+function onlinePostHTML(p){
+const mine=p.authorId===window.wixxoUid;
+const isFollowing=window.wixxoFollowSet.has(p.authorId);
+const st=statOf(p.id);
+return `<div class="panel post">${p.hidden?'<p class="small">🚫 Κρυμμένη από διαχειριστή</p>':''}<b>${esc(p.author)}</b>${mine?'':` <button onclick="onlineToggleFollow(${arg(p.authorId)})">${isFollowing?'Ακολουθείς':'＋ Follow'}</button> <button onclick="openMessageTo(${arg(p.authorId)})">✉ Μήνυμα</button> <button onclick="wixxoReport('post',${arg(p.id)})">⚑ Αναφορά</button> <button onclick="wixxoReport('user',${arg(p.authorId)})">⚑ Χρήστη</button> <button onclick="blockUser(${arg(p.authorId)})">⛔ Αποκλεισμός</button>`}${p.text?`<p>${esc(p.text)}</p>`:''}${p.imageUrl?`<img loading="lazy" decoding="async" src="${esc(p.imageUrl)}" alt="" onclick="openViewer(this.src)">`:''}<div class="actions"><button onclick="onlineToggleSave(${arg(p.id)})">${(window.wixxoSavedSet||new Set()).has(p.id)?'🔖 Αποθηκευμένο':'🔖 Αποθήκευση'}</button><button id="lk-${esc(p.id)}" onclick="onlineLike(${arg(p.id)})">${st.liked?'♥':'♡'} ${st.likes}</button><button id="cc-${esc(p.id)}" onclick="toggleOnlineComments(${arg(p.id)})">Σχόλια (${st.comments})</button></div><div id="cs-${esc(p.id)}" class="${window.wixxoOpenComments.has(p.id)?'':'hidden'}"><div id="cml-${esc(p.id)}"></div><textarea id="cin-${esc(p.id)}" maxlength="500" placeholder="Γράψε σχόλιο..." oninput="draftComment(${arg(p.id)},this.value)">${esc(window.wixxoDrafts[p.id]||'')}</textarea><button onclick="onlineAddComment(${arg(p.id)})">Αποστολή σχολίου</button></div></div>`;
+}
+// Visibility of an online post: hidden if blocked; private authors only for approved followers
+function canSeePost(aid){
+  const me = window.wixxoUid;
+  if(!me || aid === me) return true;
+  const pv = window.wixxoPrivacy || {};
+  if(pv.blocked && pv.blocked.has(aid)) return false;
+  if(window.wixxoFollowSet && window.wixxoFollowSet.has(aid)) return true;
+  return !((window.wixxoPrivateMap || {})[aid] === true);
+}
+window.wixxoRenderPrivacy = function(){
+  const pv = window.wixxoPrivacy || {};
+  if($('privToggle')) $('privToggle').checked = !!pv.isPrivate;
+  const rl = $('reqList');
+  if(rl) rl.innerHTML = !window.wixxoUid ? '<p class="small">Συνδέσου για να δεις τα αιτήματα.</p>'
+    : (pv.requests && pv.requests.length ? pv.requests.map(r => `<div class="panel"><b>${esc(r.requesterName || 'Χρήστης')}</b> <button onclick="decideRequest(${arg(r.id)},true)">✓ Έγκριση</button> <button onclick="decideRequest(${arg(r.id)},false)">✕ Απόρριψη</button></div>`).join('') : '<p class="small">Δεν υπάρχουν αιτήματα.</p>');
+  const bl = $('blockList');
+  if(bl) bl.innerHTML = (pv.blockedList && pv.blockedList.length) ? pv.blockedList.map(b => `<div class="panel"><span class="small">Αποκλεισμένος χρήστης</span> <button onclick="unblockUser(${arg(b.blockedId)})">Άρση αποκλεισμού</button></div>`).join('') : '<p class="small">Κανένας αποκλεισμένος χρήστης.</p>';
+};
+async function setPrivate(on){
+  const r = await window.wixxoSetPrivate(on);
+  if(!r.ok){ toast(r.msg); window.wixxoRenderPrivacy(); }
+  else toast(on ? 'Ο λογαριασμός είναι ιδιωτικός' : 'Ο λογαριασμός είναι δημόσιος');
+}
+async function decideRequest(id, ok){
+  const r = ok ? await window.wixxoApproveRequest(id) : await window.wixxoDeclineRequest(id);
+  toast(r.ok ? (ok ? 'Το αίτημα εγκρίθηκε' : 'Το αίτημα απορρίφθηκε') : r.msg);
+}
+async function unblockUser(id){
+  const r = await window.wixxoUnblock(id);
+  toast(r.ok ? 'Ο αποκλεισμός αρθηκε' : r.msg);
+}
+async function blockUser(id){
+  const r = await window.wixxoBlock(id);
+  toast(r.ok ? 'Ο χρήστης αποκλείστηκε. Δεν θα βλέπεις τις αναρτήσεις του.' : r.msg);
+}
+const REASON_GR = { spam: 'Spam', harassment: 'Παρενόχληση', hate: 'Μίσος', nudity: 'Γυμνό περιεχόμενο', violence: 'Βία', other: 'Άλλο' };
+window.wixxoRenderAdmin = async function(){
+  const body = $('adminBody');
+  if(!body) return;
+  body.innerHTML = '<p class="small">Φόρτωση…</p>';
+  let d;
+  try{ d = await window.wixxoAdminLoad(); }
+  catch(e){
+    body.innerHTML = `<p class="small">${esc(e.code === 'permission-denied' ? 'Δεν έχεις δικαίωμα διαχειριστή.' : 'Η φόρτωση απέτυχε. Δοκίμασε ξανά.')}</p>`;
+    return;
+  }
+  const s = d.stats;
+  const list = d.reports.length ? d.reports.map(r => {
+    const reason = REASON_GR[r.reason] || 'Άλλο';
+    const head = `<p class="small"><b>${esc(reason)}</b> · ${r.targetType === 'post' ? 'Ανάρτηση' : 'Χρήστης'}</p>`;
+    let target, actions;
+    if(!r.target || !r.target.exists){
+      target = '<p class="small">Το περιεχόμενο έχει διαγραφεί ή δεν βρέθηκε.</p>';
+      actions = `<button onclick="adminResolve(${arg(r.id)},'resolved')">✓ Επίλυση</button> <button onclick="adminResolve(${arg(r.id)},'dismissed')">✕ Απόρριψη</button>`;
+    } else if(r.targetType === 'post'){
+      target = `<p><b>${esc(r.target.authorName || 'Χρήστης')}</b>${r.target.hidden ? ' <span class="small">(κρυμμένη)</span>' : ''}</p>${r.target.text ? `<p>${esc(r.target.text)}</p>` : ''}`;
+      actions = `<button onclick="adminHide(${arg(r.targetId)},${r.target.hidden ? 'false' : 'true'})">${r.target.hidden ? '👁 Εμφάνιση' : '🚫 Απόκρυψη'}</button> `
+        + `<button onclick="adminDelete(${arg(r.targetId)},${arg(r.target.imagePath)})">🗑 Διαγραφή</button> `
+        + `<button onclick="adminResolve(${arg(r.id)},'resolved')">✓ Επίλυση</button> <button onclick="adminResolve(${arg(r.id)},'dismissed')">✕ Απόρριψη</button>`;
+    } else {
+      target = `<p><b>@${esc(r.target.username || '')}</b></p>`;
+      actions = `<button onclick="adminResolve(${arg(r.id)},'resolved')">✓ Επίλυση</button> <button onclick="adminResolve(${arg(r.id)},'dismissed')">✕ Απόρριψη</button>`;
+    }
+    return `<div class="panel">${head}${target}<div class="actions">${actions}</div></div>`;
+  }).join('') : '<p class="small">Δεν υπάρχουν ανοιχτές αναφορές.</p>';
+  body.innerHTML = `<div class="panel"><h4>Στατιστικά</h4><p class="small">Χρήστες: <b>${s.users}</b> · Αναρτήσεις: <b>${s.posts}</b> · Κρυμμένες: <b>${s.hidden}</b> · Ανοιχτές αναφορές: <b>${s.openReports}</b></p></div><h4>Αναφορές</h4>${list}`;
+};
+async function adminResolve(id, status){
+  const r = await window.wixxoAdminResolve(id, status);
+  toast(r.ok ? (status === 'resolved' ? 'Η αναφορά επιλύθηκε' : 'Η αναφορά απορρίφθηκε') : r.msg);
+  if(r.ok) window.wixxoRenderAdmin();
+}
+async function adminHide(pid, hide){
+  const r = await window.wixxoAdminHide(pid, hide);
+  toast(r.ok ? (hide ? 'Η ανάρτηση κρύφτηκε' : 'Η ανάρτηση εμφανίζεται ξανά') : r.msg);
+  if(r.ok) window.wixxoRenderAdmin();
+}
+async function adminDelete(pid, imagePath){
+  if(!confirm('Να διαγραφεί οριστικά η ανάρτηση;')) return;
+  const r = await window.wixxoAdminDeletePost(pid, imagePath);
+  toast(r.ok ? 'Η ανάρτηση διαγράφηκε' : r.msg);
+  if(r.ok) window.wixxoRenderAdmin();
+}
+function renderFeed(){
+const online=(window.wixxoOnlinePosts||[]).filter(p=>(filter==='all'||window.wixxoFollowSet.has(p.authorId)) && canSeePost(p.authorId) && (!p.hidden || window.wixxoIsAdmin));
+const local=filter==='all'?posts:[];
+let html='';
+if(!window.wixxoUid)html+='<p class="small">Συνδέσου για να δεις και να δημοσιεύσεις αναρτήσεις.</p>';
+else if(window.wixxoFeedError)html+=`<p class="small">Η φόρτωση των αναρτήσεων απέτυχε (${esc(window.wixxoFeedError)}). Οι κανόνες Firestore χρειάζονται έλεγχο.</p>`;
+html+=online.map(onlinePostHTML).join('');
+if(local.length)html+='<p class="small">Τοπικές αναρτήσεις (μόνο σε αυτή τη συσκευή)</p>'+local.map(postHTML).join('');
+$('feed').innerHTML=html||'<p class="small">Δεν υπάρχουν δημοσιεύσεις.</p>';
+if(window.wixxoPaintAll)window.wixxoPaintAll();
+}
+window.wixxoRenderFeed=renderFeed;
+function renderNotices(){$('noticeList').innerHTML=notices.map(n=>`<p>• ${esc(n)}</p>`).join('')||'<p class="small">Δεν υπάρχουν ειδοποιήσεις.</p>'}
+function clearNotices(){notices=[];store();render()}
+
+function toggleTheme(){
+document.body.classList.toggle('light');
+localStorage.setItem('w25theme',document.body.classList.contains('light')?'light':'dark');
+}
+function exportData(){
+const data={posts,stories,reels,messages,notices,saved,following,profile};
+const a=document.createElement('a');
+const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+a.href=url;a.download='wixxo-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+toast('Έτοιμη η εξαγωγή!');
+}
+
+// Called by the auth module on every sign-in / sign-out
+window.pendingName='';
+function wixxoOnAuth(u, remote){
+  if(!u){
+    window.wixxoUid=null;
+    profile={name:'Χρήστης',bio:'',avatar:''};
+    window.wixxoOnline=null;
+    $('username').value='';
+    $('displayName').value='';
+    $('bio').value='';
+    render();
+    return;
+  }
+  window.wixxoUid=u.uid;
+  const key='wixxo_profile_'+u.uid;
+  const found=get(key,null)||{};
+  profile={
+    name:(remote&&remote.username)||found.name||window.pendingName||u.displayName||(u.email||'Χρήστης').split('@')[0],
+    bio:found.bio||'',
+    avatar:found.avatar||''
+  };
+  window.pendingName='';
+  store();
+  window.wixxoOnline={displayName:(remote&&remote.displayName)||'',bio:(remote&&remote.bio)||'',photoUrl:(remote&&remote.photoUrl)||''};
+  $('username').value=profile.name;
+  $('displayName').value=window.wixxoOnline.displayName;
+  $('bio').value=window.wixxoOnline.bio||profile.bio;
+  render();
+}
+
+function render(){
+renderStories();renderFeed();renderSearch();renderReels();renderMessages();renderProfile();renderSaved();renderNotices();if(window.wixxoRenderNotifs)window.wixxoRenderNotifs();if(window.wixxoRenderStories)window.wixxoRenderStories();
+}
+
+// Start-up: restore theme, give ids to older stories, fill profile fields once, draw the page
+if(localStorage.getItem('w25theme')==='light')document.body.classList.add('light');
+stories.forEach((s,i)=>{if(!s.id)s.id=Date.now()+i});
+$('username').value=profile.name;
+$('bio').value=profile.bio;
+render();
 </script>
+    
+<script type="module">
+  import * as wixxoDB from './firestore-db.js';
+  window.wixxoDB = wixxoDB;
+</script>
+
+
+ </script>
+
+<script>
+window.addEventListener("load", function () {
+  document.documentElement.setAttribute("data-wixxo-loaded", "true");
+  console.log("WIXXO loaded successfully.");
+});
+</script>
+
 </body>
-</html>
+</html>   
+
+
